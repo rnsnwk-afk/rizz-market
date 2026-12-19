@@ -141,7 +141,7 @@ HOST=127.0.0.1 npm start
 
 [Переменные окружения и хранение данных](docs/setup.md) · [Шрифты и иконки](docs/credits.md)
 
-## Права на проект
+## <a><img src="docs/art/scroll.svg" width="36" alt="" align="absmiddle"></a>Права на проект
 
 © 2026 rnsnwk-afk · [All Rights Reserved](LICENSE)
 
