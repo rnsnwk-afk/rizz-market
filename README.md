@@ -32,7 +32,7 @@
   <a href="docs/screens/product-mobile.png">Товар</a>
 </p>
 
-## <a id="start"><img src="docs/art/terminal.svg" alt="" width="30" align="absmiddle"></a> Запуск
+## <a id="start"><img src="docs/art/terminal.svg" alt="" width="36" align="absmiddle"></a>Запуск
 
 Понадобятся **Node.js 22.13+** и **npm**. Сервер на Express собирает страницы из шаблонов EJS и хранит данные в SQLite. Отдельной сборки фронтенда нет.
 
@@ -58,7 +58,7 @@ HOST=127.0.0.1 npm start
 
 </details>
 
-## <a id="gallery"><img src="docs/art/gallery.svg" alt="" width="30" align="absmiddle"></a> Галерея
+## <a id="gallery"><img src="docs/art/gallery.svg" alt="" width="36" align="absmiddle"></a>Галерея
 
 <p align="center">
   <picture>
@@ -106,7 +106,7 @@ HOST=127.0.0.1 npm start
 
 </details>
 
-## <a id="escrow"><img src="docs/art/shield.svg" alt="" width="30" align="absmiddle"></a> Гарант
+## <a id="escrow"><img src="docs/art/shield.svg" alt="" width="36" align="absmiddle"></a>Гарант
 
 <p align="center">
   <picture>
@@ -123,7 +123,7 @@ HOST=127.0.0.1 npm start
 
 Денежные суммы хранятся в копейках. [Логика сделок](src/services/escrow.js) и [история проводок](src/db.js) используют транзакции SQLite.
 
-## <a id="project"><img src="docs/art/folder.svg" alt="" width="30" align="absmiddle"></a> Устройство проекта
+## <a id="project"><img src="docs/art/folder.svg" alt="" width="36" align="absmiddle"></a>Устройство проекта
 
 - [`src/server.js`](src/server.js) — запуск Express и фоновых задач.
 - [`src/routes`](src/routes) — форум, маркет, кошелёк, сообщения и администрирование.
