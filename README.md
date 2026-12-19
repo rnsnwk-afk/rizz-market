@@ -15,6 +15,14 @@
   <a href="docs/setup.md"><strong>Сервер</strong></a>
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/Express-000000?logo=express&logoColor=white" alt="Express">
+  <img src="https://img.shields.io/badge/EJS-B4CA65?logo=ejs&logoColor=white" alt="EJS">
+  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-all_rights_reserved-lightgrey" alt="All Rights Reserved"></a>
+</p>
+
 У каждого участника **Rizz** один профиль для форума и маркета. Перед покупкой можно почитать отзывы о продавце и его ответы в темах. После оплаты у заказа появляется свой чат.
 
 <p align="center">
