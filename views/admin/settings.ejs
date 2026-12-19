@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<div class="grid-side">
+  <%- include('_nav') %>
+  <div>
+    <div class="page-head"><div><h1>Настройки сайта</h1></div></div>
+    <form class="card" method="post" style="max-width:640px">
+      <div class="card-body">
+        <%- include('../partials/csrf') %>
+        <div class="field"><label for="settings-site_name">Название сайта</label><input type="text" id="settings-site_name" name="site_name" value="<%= s.site_name %>" maxlength="40"></div>
+        <div class="field"><label for="settings-theme">Тема по умолчанию</label>
+          <select id="settings-theme" name="theme"><option value="">Тёмная</option><% for (const t of themes) { %><option value="<%= t.id %>" <%= s.theme === t.id ? 'selected' : '' %>><%= t.name %></option><% } %></select>
+          <span class="hint">Пользователь может переключить тему сам в меню профиля</span></div>
+        <div class="field"><label for="settings-palette">Цветовая палитра</label>
+          <select id="settings-palette" name="palette"><% for (const [id, t] of [['c1', 'C1 · Ночной город'], ['c2', 'C2 · Аркада'], ['c3', 'C3 · Лес и мёд'], ['c4', 'C4 · Океан'], ['c5', 'C5 · Ягоды'], ['c6', 'C6 · Космос'], ['c7', 'C7 · Терракота'], ['c8', 'C8 · Мята и слива'], ['p2', 'P2 · Ночь и коралл (2 цвета)']]) { %><option value="<%= id %>" <%= s.palette === id ? 'selected' : '' %>><%= t %></option><% } %></select>
+          <span class="hint">Предпросмотр: добавьте к адресу <code>?palette=c3</code></span></div>
+        <div class="field"><label for="settings-font_set">Шрифт</label>
+          <select id="settings-font_set" name="font_set"><% for (const [id, t] of [['f1', 'F1 · Manrope'], ['f2', 'F2 · Rubik'], ['f3', 'F3 · Golos Text'], ['f4', 'F4 · Exo 2 + Golos'], ['f5', 'F5 · Inter'], ['f6', 'F6 · Nunito']]) { %><option value="<%= id %>" <%= s.font_set === id ? 'selected' : '' %>><%= t %></option><% } %></select>
+          <span class="hint">Предпросмотр: добавьте к адресу <code>?font=f2</code></span></div>
+        <div class="field"><label for="settings-icon_set">Иконки</label>
+          <select id="settings-icon_set" name="icon_set"><% for (const [id, st] of Object.entries(iconSets)) { %><option value="<%= id %>" <%= s.icon_set === id ? 'selected' : '' %>><%= st.title %></option><% } %></select>
+          <span class="hint">Предпросмотр без сохранения: добавьте к адресу <code>?icons=rizz-line</code></span></div>
+        <div class="row-2">
+          <div class="field"><label for="settings-commission_percent">Комиссия маркета</label><div class="input-suffix"><input type="text" id="settings-commission_percent" name="commission_percent" value="<%= s.commission_percent %>" class="mono"><span>%</span></div><span class="hint">Удерживается с продавца</span></div>
+          <div class="field"><label for="settings-min_withdraw">Минимальный вывод</label><div class="input-suffix"><input type="text" id="settings-min_withdraw" name="min_withdraw" value="<%= s.min_withdraw %>" class="mono"><span>₽</span></div></div>
+        </div>
+        <div class="field"><label for="settings-contact_email">Почта для жалоб и связи</label><input type="email" id="settings-contact_email" name="contact_email" value="<%= s.contact_email %>" placeholder="support@example.com" maxlength="120"><span class="hint">Показывается на странице «О проекте». Пусто — не показывать</span></div>
+        <div class="field"><label class="check"><input type="checkbox" name="registration_open" value="1" <%= s.registration_open === '1' ? 'checked' : '' %>>Регистрация открыта</label></div>
+        <div class="field" style="margin-bottom:0"><label class="check"><input type="checkbox" name="test_payments" value="1" <%= s.test_payments === '1' ? 'checked' : '' %>>Тестовые пополнения без оплаты</label><span class="hint">Выключите перед запуском и подключите платёжку в src/routes/wallet.js</span></div>
+      </div>
+      <div class="card-foot"><button class="btn btn-primary"><%- u.icon('check') %>Сохранить</button></div>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

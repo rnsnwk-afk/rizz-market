@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<section class="fhero">
+  <div class="fh-text">
+    <h1 class="fh-title">Розыгрыши</h1>
+    <p class="fh-desc">При создании розыгрыша сумма резервируется. Система случайно выбирает победителей и зачисляет приз на их баланс.</p>
+  </div>
+  <% if (me) { %><a class="btn btn-primary btn-lg" href="/giveaways/new"><%- u.icon('plus') %>Создать розыгрыш</a><% } %>
+</section>
+<div class="sec mt-24"><h2>Идут сейчас</h2><p><%= active.length %></p></div>
+<% if (active.length) { %>
+<div class="gw-grid-list">
+  <% for (const g of active) { %>
+  <a class="gw-promo" href="/threads/<%= g.thread_id %>">
+    <span class="gw-k">Розыгрыш от <%= g.host %></span>
+    <b class="gw-prize"><%= u.money(g.prize) %></b>
+    <span class="gw-t clamp-2"><%= g.title %></span>
+    <span class="gw-m"><span><%- u.icon('users', 'i-sm') %><%= g.entries %> <%= u.plural(g.entries,'участник','участника','участников') %></span><span><%- u.icon('crown', 'i-sm') %><%= g.winners %> <%= u.plural(g.winners,'приз','приза','призов') %></span><span><%- u.icon('clock', 'i-sm') %><span data-countdown="<%= g.ends_at %>"><%= u.timeLeft(g.ends_at) %></span></span></span>
+    <span class="gw-cta">Участвовать<%- u.icon('arrow-right') %></span>
+  </a>
+  <% } %>
+</div>
+<% } else { %><div class="empty"><div class="empty-icon"><%- u.icon('gift') %></div><b>Активных розыгрышей нет</b><span class="small">Здесь появятся новые розыгрыши</span></div><% } %>
+<div class="sec mt-40"><h2>Итоги</h2></div>
+<div class="sb-list">
+  <% for (const g of finished) { %>
+  <a href="/threads/<%= g.thread_id %>" class="gw-row">
+    <span class="gw-row-prize mono"><%= u.money(g.prize) %></span>
+    <span class="truncate" style="flex:1"><%= g.title %></span>
+    <span class="gw-row-win"><% if (g.winnerList.length) { %><%- u.icon('crown', 'i-sm') %><%= g.winnerList.map(w => w.username).join(', ') %><% } else { %>без участников<% } %></span>
+  </a>
+  <% } %>
+  <% if (!finished.length) { %><p class="t3 small" style="padding:16px 0">Завершённых розыгрышей пока нет</p><% } %>
+</div>
+<%- include('../partials/footer') %>

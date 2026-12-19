@@ -1,0 +1,10 @@
+<details class="activity panel">
+  <summary><%- u.icon('activity') %>Активность<%- u.icon('chevron-down','pin-chevron') %></summary>
+  <div>
+    <% for (const it of items) {
+         const href = it.listing_id ? '/market/' + it.listing_id : it.kind === 'reply' ? '/posts/' + it.post_id : '/threads/' + it.thread_id;
+         const verb = {sale:'Продано',listing:'Новое объявление',thread:'Новая тема',reply:'Ответ',giveaway:'Розыгрыш',win:'Победа в розыгрыше'}[it.kind]; %>
+      <a href="<%= href %>"><small><%= verb %> · <%= u.timeAgo(it.t) %></small><span class="clamp-2"><%= it.title %></span></a>
+    <% } %>
+  </div>
+</details>

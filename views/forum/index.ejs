@@ -1,0 +1,173 @@
+<%- include('../partials/header') %>
+<% const nextUrl = encodeURIComponent('/new'); %>
+<div class="home">
+  <aside class="h-left" aria-label="Разделы">
+    <div class="h-box h-cta">
+      <% if (me) { %>
+        <a class="btn btn-primary btn-block" href="/new"><%- u.icon('square-pen') %>Создать тему</a>
+      <% } else { %>
+        <a class="btn btn-primary btn-block" href="/login?next=<%= nextUrl %>">Войдите и обсудите</a>
+        <p class="h-cta-note">Нет аккаунта? <a class="link" href="/register">Регистрация</a> займёт минуту</p>
+      <% } %>
+    </div>
+    <nav class="h-box h-nav" aria-label="Разделы форума">
+      <%- include('../partials/board-search') %>
+      <a href="/" class="<%= tab === 'feed' ? 'on' : '' %>"><%- u.icon('messages-square') %><span>Все обсуждения</span></a>
+      <a href="/?tab=hot" class="<%= tab === 'hot' ? 'on' : '' %>"><%- u.icon('flame') %><span>Горячее</span></a>
+      <% if (me) { %><a href="/watched"><%- u.icon('eye') %><span>Отслеживаемые</span></a><a href="/bookmarks"><%- u.icon('bookmark') %><span>Закладки</span></a><% } %>
+      <div class="board-links">
+      <% for (const c of boards) { if (!c.forums.length) continue; %>
+        <div class="board-category">
+          <h3><%= c.title %></h3>
+          <% for (const f of c.forums) { %>
+            <a href="/forums/<%= f.id %>" title="<%= f.title %>"><%- u.icon(f.icon || 'messages-square') %><span><%= f.title %></span></a>
+          <% } %>
+        </div>
+      <% } %>
+      </div>
+    </nav>
+    <nav class="h-box h-nav h-misc" aria-label="Прочее">
+      <h3>Прочее</h3>
+      <a href="/about"><%- u.icon('info') %><span>О проекте</span></a>
+      <a href="/rules"><%- u.icon('scale') %><span>Правила и гарант</span></a>
+      <a href="/members"><%- u.icon('users') %><span>Участники</span></a>
+      <a href="/giveaways"><%- u.icon('gift') %><span>Розыгрыши</span></a>
+      <a href="/about#team"><%- u.icon('mail') %><span>Связаться с администрацией</span></a>
+      <p class="h-legal">© <%= new Date().getFullYear() %> <%= siteName %> · форум и маркет цифровых товаров. Сделки через гарант площадки.</p>
+    </nav>
+  </aside>
+
+  <section class="h-main" aria-label="Обсуждения">
+    <% if (featured) { %>
+      <a class="gw-strip" href="/threads/<%= featured.thread_id %>">
+        <span class="gw-strip-ic"><%- u.icon('gift') %></span>
+        <span class="gw-strip-t"><b>Розыгрыш <%= u.money(featured.prize) %></b><span>от <%= featured.host %> · <%= featured.entries %> <%= u.plural(featured.entries,'участник','участника','участников') %></span></span>
+        <span class="gw-strip-time" data-countdown="<%= featured.ends_at %>"><%= u.timeLeft(featured.ends_at) %></span>
+      </a>
+    <% } %>
+    <div class="h-bar">
+      <nav class="h-tabs" aria-label="Вид">
+        <% for (const [key, label] of [['feed','Лента'],['hot','Горячее'],['boards','Разделы']]) { %>
+          <a href="<%= key === 'feed' ? '/' : '/?tab=' + key %>" <%- tab === key ? 'class="on" aria-current="page"' : '' %>><%= label %></a>
+        <% } %>
+      </nav>
+      <% if (tab === 'feed') { %>
+        <form class="h-sort" method="get" action="/">
+          <label class="sr-only" for="feed-sort">Сортировка</label>
+          <select id="feed-sort" name="sort" data-autosubmit>
+            <% for (const [k, s] of Object.entries(sorts)) { %><option value="<%= k %>" <%= k === sort ? 'selected' : '' %>><%= s.label %></option><% } %>
+          </select>
+          <span class="h-sort-ic" aria-hidden="true"><%- u.icon('list-filter') %></span>
+          <noscript><button class="btn btn-sm btn-secondary">OK</button></noscript>
+        </form>
+      <% } %>
+    </div>
+
+    <% if (tab === 'boards') { %>
+      <div class="h-boards">
+      <% for (const c of boards) { if (!c.forums.length) continue; %>
+        <section class="hb-group">
+          <h2><%= c.title %></h2>
+          <% for (const f of c.forums) { %>
+            <a class="hb-row" href="/forums/<%= f.id %>">
+              <span class="hb-ic"><%- u.icon(f.icon || 'messages-square') %></span>
+              <span class="hb-main">
+                <b><%= f.title %><% if (f.staff_only) { %> <%- u.icon('lock','i-sm') %><% } %></b>
+                <% if (f.description) { %><span class="hb-desc"><%= f.description %></span><% } %>
+              </span>
+              <span class="hb-num"><b><%= u.num(f.thread_count) %></b><span><%= u.plural(f.thread_count, 'тема', 'темы', 'тем') %></span></span>
+              <span class="hb-num"><b><%= u.num(f.post_count) %></b><span><%= u.plural(f.post_count, 'сообщение', 'сообщения', 'сообщений') %></span></span>
+              <span class="hb-last">
+                <% if (f.last_thread_id) { %>
+                  <span class="truncate"><%= f.last_thread_title %></span>
+                  <span class="hb-last-by"><%= f.last_user %> · <%= u.timeAgo(f.last_post_at, true) %></span>
+                <% } else { %><span class="t3">Тем пока нет</span><% } %>
+              </span>
+            </a>
+          <% } %>
+        </section>
+      <% } %>
+      </div>
+    <% } else { %>
+      <% if (pins.length) { %>
+        <section class="h-pins" aria-label="Закреплённые темы">
+          <% for (const t of pins) { %>
+            <a href="/threads/<%= t.id %>"><%- u.icon('pin','i-sm') %><% if (t.prefix && u.prefixLabel(t.prefix)) { %><span class="px px-<%= t.prefix %>"><%= u.prefixLabel(t.prefix) %></span><% } %><span class="truncate"><%= t.title %></span><small><%- u.icon('message-circle','i-sm') %><%= u.num(t.replies) %></small></a>
+          <% } %>
+        </section>
+      <% } %>
+      <div class="fstream">
+        <% for (const t of threads) { %><%- include('../partials/thread-item', { t }) %><% } %>
+        <% if (!threads.length) { %>
+          <%- include('../partials/empty', tab === 'hot' ? {ic:'flame', text:'За две недели новых обсуждений не было', sub:'Загляните в общую ленту'} : {ic:'messages-square', text:'Здесь пока нет обсуждений', sub:'Создайте первую тему'}) %>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+
+  <aside class="h-right" aria-label="Сейчас на форуме">
+    <% if (featured) { %>
+      <a class="h-box gw-box" href="/threads/<%= featured.thread_id %>">
+        <span class="gw-box-k"><%- u.icon('gift','i-sm') %>Розыгрыш</span>
+        <b class="gw-box-prize"><%= u.money(featured.prize) %></b>
+        <span class="gw-box-t clamp-2"><%= featured.title %></span>
+        <span class="gw-box-m"><span><%- u.icon('users','i-sm') %><%= featured.entries %></span><span><%- u.icon('clock','i-sm') %><span data-countdown="<%= featured.ends_at %>"><%= u.timeLeft(featured.ends_at) %></span></span></span>
+        <span class="btn btn-secondary btn-block btn-sm">Участвовать</span>
+      </a>
+    <% } %>
+
+    <% if (hot.length) { %>
+      <section class="h-box">
+        <h2 class="h-box-h"><a href="/?tab=hot">Горячие темы<%- u.icon('chevron-right','i-sm') %></a></h2>
+        <ol class="h-list">
+          <% for (const t of hot) { %>
+            <li><a href="/threads/<%= t.id %>"><span class="clamp-2"><%= t.title %></span><small><%= t.username %> · <%- u.icon('message-circle','i-sm') %><%= u.num(t.replies) %></small></a></li>
+          <% } %>
+        </ol>
+      </section>
+    <% } %>
+
+    <% if (market.length) { %>
+      <section class="h-box">
+        <h2 class="h-box-h"><a href="/market">Новое на маркете<%- u.icon('chevron-right','i-sm') %></a></h2>
+        <div class="h-market">
+          <% for (const l of market) { %>
+            <a href="/market/<%= l.id %>" style="--c:<%= u.catColor(l.cat_slug) %>"><%- u.icon(l.cat_icon) %><span class="clamp-2"><%= l.title %></span><b><%= u.money(l.price) %></b></a>
+          <% } %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (top.length) { %>
+      <section class="h-box">
+        <h2 class="h-box-h"><a href="/members?tab=sellers">Продавцы месяца<%- u.icon('chevron-right','i-sm') %></a></h2>
+        <ol class="h-top">
+          <% for (const [i, s] of top.entries()) { %>
+            <li><span class="h-top-n"><%= i + 1 %></span><%- include('../partials/avatar', { name: s.username, size: 28 }) %><span class="truncate"><%- include('../partials/user', { name: s.username }) %></span><small><%= s.deals %> <%= u.plural(s.deals,'сделка','сделки','сделок') %></small></li>
+          <% } %>
+        </ol>
+      </section>
+    <% } %>
+
+    <section class="h-box h-stats">
+      <h2 class="h-box-h">Статистика</h2>
+      <dl>
+        <div><dt>Темы</dt><dd><%= u.num(stats.threads) %></dd></div>
+        <div><dt>Сообщения</dt><dd><%= u.num(stats.posts) %></dd></div>
+        <div><dt>Пользователи</dt><dd><%= u.num(stats.users) %></dd></div>
+        <div><dt>Сделки через гарант</dt><dd><%= u.num(stats.deals) %></dd></div>
+      </dl>
+      <% if (stats.newest) { %><p class="h-newest">Новый участник: <%- include('../partials/user', { name: stats.newest }) %></p><% } %>
+    </section>
+
+    <section class="h-box h-online">
+      <h2 class="h-box-h">Сейчас на форуме</h2>
+      <% if (online.length) { %>
+        <p class="h-online-names"><% online.forEach((x, i) => { %><%- include('../partials/user', { name: x.username }) %><%= i < online.length - 1 ? ', ' : '' %><% }) %></p>
+      <% } %>
+      <p class="h-online-sum"><%= u.num(stats.online) %> <%= u.plural(stats.online,'пользователь','пользователя','пользователей') %> и <%= u.num(stats.guests) %> <%= u.plural(stats.guests,'гость','гостя','гостей') %> за последние 15 минут</p>
+      <p class="h-legend"><span class="g-admin">Администраторы</span> <span class="g-moderator">Модераторы</span> <span class="g-seller">Продавцы</span></p>
+    </section>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

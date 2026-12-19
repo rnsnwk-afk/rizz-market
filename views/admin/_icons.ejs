@@ -1,0 +1,14 @@
+<dialog class="icon-library" aria-labelledby="icon-heading">
+  <div class="library-head">
+    <h2 id="icon-heading">Выбрать иконку</h2>
+    <button type="button" class="icon-btn" aria-label="Закрыть"><%- u.icon('x', 'i-lg') %></button>
+  </div>
+  <input type="search" autocomplete="off" spellcheck="false" aria-label="Поиск иконок" placeholder="Поиск по названию" autofocus>
+  <div class="library-grid">
+    <% for (const icon of iconNames) { %>
+      <button type="button" data-glyph="<%= icon %>" title="<%= icon %>" aria-label="<%= icon %>"><%- u.icon(icon) %></button>
+    <% } %>
+  </div>
+  <p class="small t3" role="status" hidden>Иконок не найдено</p>
+</dialog>
+<script src="/static/js/icon-library.js?v=<%= v %>" defer></script>

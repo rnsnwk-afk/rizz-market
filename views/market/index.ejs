@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+<% const qs = (patch) => { const p = new URLSearchParams(query); p.delete('page'); for (const [k, v] of Object.entries(patch)) { if (v == null) p.delete(k); else p.set(k, v); } const s = p.toString(); return '/market' + (s ? '?' + s : ''); }; %>
+<div class="grid-side">
+  <aside class="market-side sticky">
+    <nav class="side-nav" aria-label="Каталог">
+      <a href="<%= qs({ cat: null }) %>" class="<%= !cat ? 'active' : '' %>"><span class="tile-icon sm"><%- u.icon('layout-grid') %></span>Все товары<span class="count"><%= cats.reduce((a, c) => a + c.cnt, 0) %></span></a>
+    </nav>
+    <% const sections = [...new Set(cats.map(c => c.section))]; %>
+    <% for (const sec of sections) { %>
+    <div class="side-title"><%= sec %></div>
+    <nav class="side-nav" aria-label="<%= sec %>">
+      <% for (const c of cats.filter(c => c.section === sec)) { %>
+        <a href="<%= qs({ cat: c.slug }) %>" class="<%= cat && cat.id === c.id ? 'active' : '' %>"><span class="tile-icon sm" style="--c:<%= u.catColor(c.slug) %>"><%- u.icon(c.icon) %></span><%= c.title %><span class="count"><%= c.cnt %></span></a>
+      <% } %>
+    </nav>
+    <% } %>
+    <% if (me) { %>
+    <div class="side-title">Мои сделки</div>
+    <nav class="side-nav" aria-label="Мои сделки">
+      <a href="/market/my?tab=purchases"><%- u.icon('shopping-bag') %>Покупки</a>
+      <a href="/market/my?tab=sales"><%- u.icon('banknote') %>Продажи</a>
+      <a href="/market/my?tab=listings"><%- u.icon('layout-grid') %>Объявления</a>
+    </nav>
+    <% } %>
+    <a href="/rules" class="escrow-box mt-24"><%- u.icon('shield-check') %><div><b>Как работает гарант</b><p>Деньги перейдут продавцу после подтверждения покупки или в конце срока гарантии, если нет спора.</p></div></a>
+  </aside>
+
+  <div>
+    <section class="fhero mk-hero">
+      <div class="fh-text">
+        <h1 class="fh-title"><%= cat ? cat.title : 'Маркет' %></h1>
+        <div class="fh-pulse">
+          <span><b><%= u.num(pg.total) %></b> <%= u.plural(pg.total, 'предложение', 'предложения', 'предложений') %><%= query.seller ? ' от ' + query.seller : '' %></span>
+          <span><%- u.icon('shield-check', 'i-sm') %> Сделки через гарант</span>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="<%= me ? '/market/new' : '/login?next=/market/new' %>"><%- u.icon('plus') %>Продать</a>
+    </section>
+    <nav class="chips" aria-label="Категории">
+      <a href="<%= qs({ cat: null }) %>" class="<%= !cat ? 'active' : '' %>">Все</a>
+      <% for (const c of cats) { %><a href="<%= qs({ cat: c.slug }) %>" class="<%= cat && cat.id === c.id ? 'active' : '' %>" style="--c:<%= u.catColor(c.slug) %>"><%- u.icon(c.icon, 'i-sm') %><%= c.title %></a><% } %>
+    </nav>
+    <form class="toolbar" role="search" aria-label="Поиск и фильтры маркета" method="get" action="/market">
+      <% if (cat) { %><input type="hidden" name="cat" value="<%= cat.slug %>"><% } %>
+      <% if (query.seller) { %><input type="hidden" name="seller" value="<%= query.seller %>"><% } %>
+      <input type="hidden" name="sort" value="<%= sort %>">
+      <div class="input-icon"><%- u.icon('search') %><input type="search" name="q" value="<%= q %>" aria-label="Поиск товаров" placeholder="Поиск в <%= cat ? 'категории' : 'маркете' %>"></div>
+      <div class="price-range"><input type="text" name="pmin" value="<%= query.pmin || '' %>" placeholder="От, ₽" inputmode="decimal" aria-label="Цена от">—<input type="text" name="pmax" value="<%= query.pmax || '' %>" placeholder="До, ₽" inputmode="decimal" aria-label="Цена до"></div>
+      <button class="btn btn-secondary"><%- u.icon('list-filter') %>Применить</button>
+    </form>
+    <div class="market-sort">
+      <div class="segmented" aria-label="Сортировка" role="navigation">
+        <% for (const [k, t] of [['new', 'Новые'], ['popular', 'Популярные'], ['cheap', 'Дешевле'], ['expensive', 'Дороже']]) { %>
+          <a href="<%= qs({ sort: k }) %>" <%- sort === k ? 'class="active" aria-current="page"' : '' %>><%= t %></a>
+        <% } %>
+      </div>
+      <% if (q || query.pmin || query.pmax || query.seller) { %><a href="<%= cat ? '/market?cat=' + cat.slug : '/market' %>" class="btn btn-ghost btn-sm"><%- u.icon('x') %>Сбросить фильтры</a><% } %>
+    </div>
+    <% if (listings.length) { %>
+      <%- include('../partials/offers') %>
+    <% } else { %>
+      <div class="card"><%- include('../partials/empty', { ic: 'search-x', text: 'Предложений не найдено', sub: 'Попробуйте изменить запрос или фильтры' }) %></div>
+    <% } %>
+    <%- include('../partials/pager', { pg }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

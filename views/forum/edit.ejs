@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<nav class="crumbs"><a href="/posts/<%= post.id %>"><%- u.icon('arrow-left') %><%= post.thread_title %></a></nav>
+<div class="page-head"><h1>Редактирование</h1></div>
+<form class="card" method="post" style="max-width:860px">
+  <%- include('../partials/csrf') %>
+  <div class="card-body"><%- include('../partials/editor', { id: 'edit-body', value: post.body }) %></div>
+  <div class="card-foot hstack"><button class="btn btn-primary"><%- u.icon('check') %>Сохранить</button><a class="btn btn-ghost" href="/posts/<%= post.id %>">Отмена</a></div>
+</form>
+<%- include('../partials/footer') %>

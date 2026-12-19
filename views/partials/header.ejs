@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru" data-font="<%= fontSet %>" data-palette="<%= palette %>" data-theme="<%= theme === 'light' ? 'light' : 'dark' %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= typeof title !== 'undefined' ? title + ' · ' : '' %><%= siteName %></title>
+<meta name="description" content="<%= siteName %> — форум, розыгрыши и маркет цифровых товаров с гарантом.">
+<meta name="theme-color" content="<%= theme === 'light' ? '#f5f6f7' : '#141619' %>">
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<% if (fontSet === 'f4' || fontSet === 'f3') { %><link rel="preload" as="font" href="/static/fonts/golos-text-cyrillic-wght-normal.woff2" type="font/woff2" crossorigin><% } %>
+<link rel="stylesheet" href="/static/css/fonts.css?v=<%= v %>">
+<link rel="stylesheet" href="/static/css/style.css?v=<%= v %>">
+<link rel="stylesheet" href="/static/css/palettes.css?v=<%= v %>">
+<% if (theme) { %><link rel="stylesheet" href="/static/themes/<%= theme %>.css?v=<%= v %>"><% } %>
+<link rel="stylesheet" href="/static/css/community.css?v=<%= v %>">
+<link rel="stylesheet" href="/static/css/pages.css?v=<%= v %>">
+<link rel="stylesheet" href="/static/css/motion.css?v=<%= v %>">
+<link rel="stylesheet" href="/static/css/forum.css?v=<%= v %>">
+<script src="/static/js/motion.js?v=<%= v %>" defer></script>
+<script src="/static/js/app.js?v=<%= v %>" defer></script>
+<script src="/static/js/forum.js?v=<%= v %>" defer></script>
+</head>
+<body>
+<% const navOn = (p) => p === '/' ? path === '/' : path.startsWith(p);
+   const forumOn = ['/', '/forums', '/threads', '/posts', '/new', '/bookmarks','/watched'].some(navOn);
+   const mainLinks = [['/', 'messages-square', 'Форум', forumOn], ['/market','store','Маркет',navOn('/market')], ['/giveaways','gift','Розыгрыши',navOn('/giveaways')]];
+   const themeLink = theme === 'light' ? '/theme/dark' : '/theme/light';
+   const themeLabel = theme === 'light' ? 'Тёмная тема' : 'Светлая тема'; %>
+<div class="app">
+<div class="app-col">
+<a class="skip" href="#main">Перейти к содержимому</a>
+<header class="header">
+  <div class="container">
+    <a href="/" class="pn-home" aria-label="<%= siteName %> — главная"><%- include('logo') %><span class="pn-brand"><%= siteName %></span></a>
+    <nav class="pn-links" aria-label="Разделы сайта">
+      <% for (const [href, ic, label, on] of mainLinks) { %>
+        <a href="<%= href %>" <%- on ? 'class="active" aria-current="page"' : '' %>><%= label %></a>
+      <% } %>
+    </nav>
+    <a class="phone-market<%= me ? ' signed-in' : '' %>" href="<%= navOn('/market') ? '/' : '/market' %>" aria-label="<%= navOn('/market') ? 'Форум' : 'Маркет' %>">
+      <%- u.icon(navOn('/market') ? 'messages-square' : 'store') %><span><%= navOn('/market') ? 'Форум' : 'Маркет' %></span>
+    </a>
+    <form id="site-search" class="search" action="/search" method="get" role="search">
+      <%- u.icon('search') %>
+      <input type="search" name="q" enterkeyhint="search" id="global-search" placeholder="Поиск по сайту" value="<%= path === '/search' ? (query.q || '') : '' %>" aria-label="Поиск по сайту">
+      <kbd class="kbd">/</kbd>
+      <button type="button" class="icon-btn search-close" aria-label="Закрыть поиск"><%- u.icon('x','i-lg') %></button>
+    </form>
+    <div class="header-actions">
+      <a class="icon-btn phone-search" href="/search" aria-label="Поиск" aria-controls="site-search" aria-expanded="false"><%- u.icon('search', 'i-lg') %></a>
+      <a class="icon-btn theme-btn" href="<%= themeLink %>" aria-label="<%= themeLabel %>" title="<%= themeLabel %>"><%- u.icon(theme === 'light' ? 'moon' : 'sun','i-lg') %></a>
+      <% if (me) { %>
+        <a href="/wallet" class="wallet-chip desktop-only"><%- u.icon('wallet') %><%= u.money(me.balance) %></a>
+        <% for (const [href, ic, label, n] of [['/messages','mail','Сообщения',unreadMsgs], ['/notifications','bell','Уведомления',unreadNotifs]]) { %>
+          <a class="icon-btn" href="<%= href %>" aria-label="<%= label %><%= n ? ' · ' + n : '' %>" title="<%= label %>"><%- u.icon(ic,'i-lg') %><% if (n) { %><span class="count"><%= n %></span><% } %></a>
+        <% } %>
+        <a class="account-btn desktop-only" href="/users/<%= encodeURIComponent(me.username) %>" aria-label="Профиль"><%- include('avatar',{name:me.username,size:36}) %></a>
+      <% } else { %>
+        <a href="/login" class="btn btn-ghost">Войти</a>
+        <% if (path !== '/register') { %><a href="/register" class="btn btn-contrast desktop-only">Регистрация</a><% } %>
+      <% } %>
+      <button type="button" class="burger" data-drawer-open aria-label="Открыть меню" aria-controls="drawer" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="search-backdrop"></div>
+<div class="drawer-backdrop" data-drawer-close></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Меню" aria-hidden="true" inert>
+  <div class="drawer-head">
+    <% if (me) { %>
+      <a href="/users/<%= encodeURIComponent(me.username) %>" class="drawer-user">
+        <%- include('avatar', { name: me.username, size: 44 }) %>
+        <span class="truncate"><b class="truncate"><%= me.username %></b><span class="dr-role"><%= me.title || (me.role === 'admin' ? 'администратор' : me.role === 'moderator' ? 'модератор' : 'участник') %></span></span>
+      </a>
+    <% } else { %>
+      <span class="pn-home"><%- include('logo') %><span class="pn-brand"><%= siteName %></span></span>
+    <% } %>
+    <a class="icon-btn theme-btn" href="<%= themeLink %>" aria-label="<%= themeLabel %>" title="<%= themeLabel %>"><%- u.icon(theme === 'light' ? 'moon' : 'sun','i-lg') %></a>
+    <button type="button" class="drawer-x" data-drawer-close aria-label="Закрыть меню"><span></span><span></span><span></span></button>
+  </div>
+  <% if (me) { %>
+  <div class="dr-wallet">
+    <div><span class="dr-lbl">Баланс</span><b class="dr-bal"><%= u.money(me.balance) %></b><% if (me.hold) { %><span class="dr-hold">+ <%= u.money(me.hold) %> на удержании</span><% } %></div>
+    <div class="dr-wbtns"><a href="/wallet?tab=deposit" class="btn btn-secondary btn-sm"><%- u.icon('plus') %>Пополнить</a><a href="/wallet?tab=withdraw" class="btn btn-ghost btn-sm">Вывести</a></div>
+  </div>
+  <div class="dr-ctas"><a href="/new" class="btn btn-primary"><%- u.icon('plus') %>Создать тему</a><a href="/market/new" class="btn btn-secondary"><%- u.icon('store') %>Продать</a></div>
+  <% } else { %>
+  <div class="drawer-auth"><a href="/register" class="btn btn-primary">Регистрация</a><a href="/login" class="btn btn-ghost">Войти</a></div>
+  <% } %>
+  <nav class="drawer-shortcuts" aria-label="Основные разделы">
+    <% for (const [url, icon, label, active] of mainLinks) { %>
+      <a href="<%= url %>" <%- active ? 'aria-current="page"' : '' %>><%- u.icon(icon) %><%= label %></a>
+    <% } %>
+  </nav>
+  <nav class="drawer-nav" aria-label="Меню сайта">
+    <% const L = (href, ic, label, on, extra) => `<a href="${href}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''}>${u.icon(ic)}<span>${label}</span>${extra || ''}</a>`;
+       const cnt = (n) => n ? `<span class="drawer-count">${n}</span>` : ''; %>
+    <div class="drawer-title">Форум</div>
+    <%- L('/?tab=hot', 'flame', 'Горячее', path === '/' && query.tab === 'hot') %>
+    <%- L('/?tab=boards', 'layout-grid', 'Разделы', path === '/' && query.tab === 'boards') %>
+    <%- L('/members', 'users', 'Участники', navOn('/members')) %>
+    <%- L('/search', 'search', 'Поиск', navOn('/search')) %>
+    <% if (me) { %>
+    <div class="drawer-title">Маркет</div>
+    <%- L('/market/favorites', 'heart', 'Избранное', navOn('/market/favorites')) %>
+    <%- L('/market/my?tab=purchases', 'shopping-bag', 'Мои покупки', path === '/market/my' && query.tab !== 'sales' && query.tab !== 'listings') %>
+    <%- L('/market/my?tab=sales', 'banknote', 'Мои продажи', path === '/market/my' && query.tab === 'sales') %>
+    <%- L('/market/my?tab=listings', 'package', 'Мои объявления', path === '/market/my' && query.tab === 'listings') %>
+    <div class="drawer-title">Моё</div>
+    <%- L('/messages', 'mail', 'Сообщения', navOn('/messages'), cnt(unreadMsgs)) %>
+    <%- L('/notifications', 'bell', 'Уведомления', navOn('/notifications'), cnt(unreadNotifs)) %>
+    <%- L('/bookmarks', 'bookmark', 'Закладки', navOn('/bookmarks')) %>
+    <%- L('/watched', 'eye', 'Отслеживаемые темы', navOn('/watched')) %>
+    <%- L('/users/' + encodeURIComponent(me.username) + '?tab=threads', 'square-pen', 'Мои темы', false) %>
+    <%- L('/users/' + encodeURIComponent(me.username) + '?tab=posts', 'message-circle', 'Мои ответы', false) %>
+    <div class="drawer-title">Аккаунт</div>
+    <%- L('/users/' + encodeURIComponent(me.username), 'user', 'Профиль', path === '/users/' + encodeURIComponent(me.username) && !query.tab) %>
+    <%- L('/wallet', 'wallet', 'Кошелёк', navOn('/wallet'), `<span class="drawer-meta mono">${u.money(me.balance)}</span>`) %>
+    <%- L('/account', 'settings', 'Настройки', path === '/account') %>
+    <%- L('/account#security', 'shield-keyhole', 'Безопасность', false) %>
+    <% if (me.isStaff) { %><%- L('/admin', 'shield', 'Админ-панель', navOn('/admin')) %><% } %>
+    <% } %>
+    <div class="drawer-title">Справка</div>
+    <%- L('/rules', 'scale', 'Правила и гарант', navOn('/rules')) %>
+  </nav>
+  <% if (me) { %>
+  <div class="drawer-foot">
+    <form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button><%- u.icon('log-out') %>Выйти</button></form>
+  </div>
+  <% } %>
+</aside>
+<main class="container" id="main" tabindex="-1">
+<% if (me && me.banned) { %><div class="alert alert-error"><%- u.icon('ban') %><div>Аккаунт заблокирован<%= me.ban_reason ? ': ' + me.ban_reason : '' %>. Действия на сайте недоступны.</div></div><% } %>
+<% for (const f of flash) { %><div class="alert alert-<%= f.type %>" role="status"><%- u.icon({ success: 'circle-check', error: 'circle-alert', info: 'info' }[f.type] || 'info') %><div><%= f.text %></div></div><% } %>

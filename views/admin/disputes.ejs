@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<div class="grid-side">
+  <%- include('_nav') %>
+  <div>
+    <div class="page-head"><div><h1>Споры</h1><p class="sub">Арбитраж сделок между покупателями и продавцами</p></div></div>
+    <nav class="tabs">
+      <a href="?status=open" class="<%= status === 'open' ? 'active' : '' %>">Открытые</a>
+      <a href="?status=resolved" class="<%= status === 'resolved' ? 'active' : '' %>">Решённые</a>
+    </nav>
+    <section class="card"><div class="list">
+      <% for (const d of disputes) { %>
+      <a class="row-link" href="/market/orders/<%= d.order_id %>" style="align-items:flex-start">
+        <span class="tile-icon sm" style="--c:<%= d.status === 'open' ? '#EF4444' : d.decision === 'refund' ? '#0EA5E9' : '#22C55E' %>"><%- u.icon(d.status === 'open' ? 'scale' : 'gavel') %></span>
+        <div style="flex:1;min-width:0">
+          <div class="hstack"><b class="truncate"><%= d.title %></b><span class="mono" style="margin-left:auto;font-weight:600"><%= u.money(d.price) %></span></div>
+          <div class="xs t3 mt-8" style="margin-top:2px">#<%= d.order_id %> · <%= d.buyer %> → <%= d.seller %> · <%= u.timeAgo(d.created_at) %></div>
+          <p class="small t2 mt-8 clamp-2"><%= d.reason %></p>
+          <% if (d.status === 'resolved') { %><div class="mt-8"><span class="badge <%= d.decision === 'refund' ? 'badge-info' : 'badge-success' %>"><%= d.decision === 'refund' ? 'Возврат покупателю' : 'Выплата продавцу' %></span> <span class="xs t3"><%= d.resolver || '' %></span></div><% } %>
+        </div>
+      </a>
+      <% } %>
+      <% if (!disputes.length) { %><%- include('../partials/empty', { ic: 'circle-check', text: status === 'open' ? 'Открытых споров нет' : 'Решённых споров нет' }) %><% } %>
+    </div></section>
+  </div>
+</div>
+<%- include('../partials/footer') %>

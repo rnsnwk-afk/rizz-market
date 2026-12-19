@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>Сообщения</h1></div></div>
+<section class="card" style="max-width:760px">
+  <div class="list">
+  <% for (const c of convs) { %>
+  <a class="row-link" href="/messages/<%= c.id %>">
+    <%- include('../partials/avatar', { name: c.username, size: 40 }) %>
+    <div style="min-width:0;flex:1">
+      <div class="hstack"><span class="user-link <%= c.role !== 'user' ? 'name-' + c.role : '' %>"><%= c.username %></span><span class="xs t3" style="margin-left:auto"><%= u.timeAgo(c.last_at) %></span></div>
+      <div class="hstack mt-8" style="margin-top:2px"><span class="small <%= c.unread ? '' : 't2' %> truncate" style="flex:1;<%= c.unread ? 'font-weight:550' : '' %>"><%= c.last_body %></span><% if (c.unread) { %><span class="badge badge-brand"><%= c.unread %></span><% } %></div>
+    </div>
+  </a>
+  <% } %>
+  <% if (!convs.length) { %><%- include('../partials/empty', { ic: 'mail', text: 'Диалогов пока нет', sub: 'Написать можно из профиля пользователя' }) %><% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

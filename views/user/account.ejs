@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>Настройки</h1><p class="sub">Профиль и безопасность</p></div></div>
+<div class="grid-main">
+  <form class="card" method="post" action="/account">
+    <div class="card-head"><%- u.icon('user') %><h2>Профиль</h2></div>
+    <div class="card-body">
+      <%- include('../partials/csrf') %>
+      <div class="ava-edit mb-24">
+        <%- include('../partials/avatar', { name: me.username, size: 72 }) %>
+        <div class="ava-edit-main">
+          <b><%= me.username %></b><span class="small t3"><%= me.email %></span>
+          <div class="hstack gap-8 mt-8 wrap">
+            <label class="btn btn-secondary btn-sm" data-avatar-pick><%- u.icon('image') %>Загрузить фото<input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" data-avatar-input data-csrf="<%= csrf %>"></label>
+            <% if (me.avatar_v) { %><button class="btn btn-ghost btn-sm" form="ava-del"><%- u.icon('trash-2') %>Удалить</button><% } %>
+          </div>
+          <span class="hint" data-avatar-status>JPG, PNG или WebP. Обрежем до квадрата 256×256.</span>
+        </div>
+      </div>
+      <div class="field"><label for="a-title">Статус</label><input type="text" id="a-title" name="title" maxlength="60" value="<%= me.title || '' %>" placeholder="Пара слов под ником"></div>
+      <div class="field" style="margin-bottom:0"><label for="about">О себе</label><%- include('../partials/editor', { id: 'about', name: 'about', value: me.about || '', placeholder: 'Расскажите о себе', optional: true }) %></div>
+    </div>
+    <div class="card-foot"><button class="btn btn-primary"><%- u.icon('check') %>Сохранить</button></div>
+  </form>
+  <form class="card" method="post" action="/account/password">
+    <div class="card-head"><%- u.icon('key-round') %><h2>Пароль</h2></div>
+    <div class="card-body">
+      <%- include('../partials/csrf') %>
+      <div class="field"><label for="pw-c">Текущий пароль</label><input type="password" id="pw-c" name="current" required autocomplete="current-password"></div>
+      <div class="field"><label for="pw-n">Новый пароль</label><input type="password" id="pw-n" name="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="field" style="margin-bottom:0"><label for="pw-r">Повторите</label><input type="password" id="pw-r" name="password2" required minlength="8" autocomplete="new-password"><span class="hint">Остальные сессии будут завершены</span></div>
+    </div>
+    <div class="card-foot"><button class="btn btn-secondary btn-block">Изменить пароль</button></div>
+  </form>
+  <section class="card" id="security">
+    <div class="card-head"><%- u.icon('shield-keyhole') %><h2>Безопасность</h2></div>
+    <div class="card-body">
+      <p class="t2">Активных сеансов: <b class="mono"><%= sessions %></b>. Если входили с чужого устройства — завершите все остальные.</p>
+      <form method="post" action="/account/sessions" class="mt-16" data-confirm="Выйти на всех устройствах, кроме этого?"><%- include('../partials/csrf') %><button class="btn btn-danger btn-block"><%- u.icon('log-out') %>Выйти на других устройствах</button></form>
+    </div>
+  </section>
+</div>
+<form id="ava-del" method="post" action="/account/avatar/delete" data-confirm="Удалить фото профиля?" hidden><%- include('../partials/csrf') %></form>
+<%- include('../partials/footer') %>

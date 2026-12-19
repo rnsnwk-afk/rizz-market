@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+<div class="grid-side">
+  <%- include('_nav') %>
+  <div class="vstack">
+    <div class="page-head" style="margin-bottom:0"><div><h1>Структура форума</h1><p class="sub">Нажмите на иконку, чтобы выбрать другую из коллекции Rizz.</p></div></div>
+    <% const hidden = (a, id) => `<input type="hidden" name="_csrf" value="${csrf}">${a ? `<input type="hidden" name="action" value="${a}">` : ''}${id ? `<input type="hidden" name="id" value="${id}">` : ''}`; %>
+    <% for (const c of cats) { %>
+    <section class="card">
+      <form class="card-head" method="post" style="gap:8px"><%- hidden(null, c.id) %>
+        <input type="text" name="title" value="<%= c.title %>" style="flex:1;font-weight:600" aria-label="Название категории">
+        <input type="number" name="position" value="<%= c.position %>" style="width:72px" title="Порядок" aria-label="Порядок">
+        <button class="btn btn-secondary btn-sm" name="action" value="edit_cat">Сохранить</button>
+        <button class="btn btn-danger btn-sm btn-icon" name="action" value="del_cat" data-confirm="Удалить категорию?" aria-label="Удалить"><%- u.icon('trash-2') %></button>
+      </form>
+      <div class="list">
+      <% for (const f of c.forums) { %>
+      <form class="card-body hstack wrap" method="post" style="gap:8px"><%- hidden(null, f.id) %>
+        <span class="tile-icon sm"><%- u.icon(f.icon || 'messages-square') %></span>
+        <input type="text" name="icon" value="<%= f.icon || '' %>" style="width:150px" class="mono" aria-label="Иконка">
+        <input type="text" name="title" value="<%= f.title %>" style="flex:1;min-width:140px" aria-label="Название">
+        <input type="text" name="description" value="<%= f.description || '' %>" placeholder="Описание" style="flex:2;min-width:160px" aria-label="Описание">
+        <select name="category_id" style="width:auto" aria-label="Категория"><% for (const c2 of cats) { %><option value="<%= c2.id %>" <%= c2.id === f.category_id ? 'selected' : '' %>><%= c2.title %></option><% } %></select>
+        <input type="number" name="position" value="<%= f.position %>" style="width:72px" aria-label="Порядок">
+        <label class="check small"><input type="checkbox" name="staff_only" value="1" <%= f.staff_only ? 'checked' : '' %>>Только staff</label>
+        <span class="xs t3 mono"><%= f.threads %> тем</span>
+        <button class="btn btn-secondary btn-sm" name="action" value="edit_forum">OK</button>
+        <button class="btn btn-danger btn-sm btn-icon" name="action" value="del_forum" data-confirm="Удалить раздел?" aria-label="Удалить"><%- u.icon('trash-2') %></button>
+      </form>
+      <% } %>
+      <form class="card-body hstack wrap" method="post" style="gap:8px"><%- hidden('add_forum') %><input type="hidden" name="category_id" value="<%= c.id %>">
+        <input type="text" name="icon" aria-label="Иконка" placeholder="иконка" style="width:150px" class="mono">
+        <input type="text" name="title" aria-label="Название" placeholder="Новый раздел" required style="flex:1">
+        <input type="text" name="description" placeholder="Описание" style="flex:2">
+        <input type="number" name="position" aria-label="Порядок" value="<%= c.forums.length + 1 %>" style="width:72px">
+        <button class="btn btn-primary btn-sm"><%- u.icon('plus') %>Раздел</button>
+      </form>
+      </div>
+    </section>
+    <% } %>
+    <form class="card card-body hstack" method="post"><%- hidden('add_cat') %>
+      <input type="text" name="title" aria-label="Название" placeholder="Новая категория" required style="flex:1">
+      <input type="number" name="position" aria-label="Порядок" value="<%= cats.length + 1 %>" style="width:72px">
+      <button class="btn btn-primary"><%- u.icon('plus') %>Категория</button>
+    </form>
+  </div>
+</div>
+<%- include('_icons') %>
+<%- include('../partials/footer') %>

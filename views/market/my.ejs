@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<div class="page-head"><h1>Мои сделки</h1><a href="/market/new" class="btn btn-primary" style="margin-left:auto"><%- u.icon('plus') %>Продать</a></div>
+<nav class="tabs account-tabs" aria-label="Мои сделки">
+  <a href="?tab=purchases" class="<%= tab === 'purchases' ? 'active' : '' %>"><%- u.icon('shopping-bag') %>Покупки</a>
+  <a href="?tab=sales" class="<%= tab === 'sales' ? 'active' : '' %>"><%- u.icon('banknote') %>Продажи</a>
+  <a href="?tab=listings" class="<%= tab === 'listings' ? 'active' : '' %>"><%- u.icon('layout-grid') %>Объявления</a>
+</nav>
+<% const ST = { paid: 'На гарантии', disputed: 'Спор', completed: 'Завершён', refunded: 'Возврат', active: 'В продаже', sold: 'Продано', closed: 'Снято', blocked: 'Заблокировано' }; %>
+<div class="card">
+  <% if (!rows.length) { %>
+    <%- include('../partials/empty', { ic: tab === 'listings' ? 'package-open' : 'receipt', text: tab === 'purchases' ? 'Вы ещё ничего не покупали' : tab === 'sales' ? 'Продаж пока нет' : 'У вас нет объявлений', sub: tab === 'purchases' ? 'Загляните в маркет' : 'Создайте первое объявление' }) %>
+  <% } else if (tab === 'listings') { %>
+  <div class="table-wrap"><table class="table ledger my-listings">
+    <thead><tr><th>Товар</th><th>Категория</th><th>Статус</th><th class="num">Просмотры</th><th class="num">Цена</th></tr></thead>
+    <tbody>
+    <% for (const l of rows) { %>
+    <tr><td><a href="/market/<%= l.id %>" class="user-link"><%= l.title %></a><div class="xs t3 mono">#<%= l.id %></div></td><td class="t2"><%= l.cat_title %></td><td><span class="st st-<%= l.status %>"><%= ST[l.status] %></span></td><td class="num t2"><span class="mobile-only"><%- u.icon('eye','i-sm') %> </span><%= u.num(l.views) %></td><td class="num"><%= u.money(l.price) %></td></tr>
+    <% } %>
+    </tbody>
+  </table></div>
+  <% } else { %>
+  <div class="table-wrap"><table class="table ledger my-orders">
+    <thead><tr><th>Заказ</th><th><%= tab === 'purchases' ? 'Продавец' : 'Покупатель' %></th><th>Статус</th><th>Дата</th><th class="num"><%= tab === 'sales' ? 'Вам' : 'Сумма' %></th></tr></thead>
+    <tbody>
+    <% for (const o of rows) { %>
+    <tr>
+      <td><a href="/market/orders/<%= o.id %>" class="user-link"><%= o.title %></a><div class="xs t3 mono">#<%= o.id %></div></td>
+      <td><div class="hstack"><%- include('../partials/avatar', { name: tab === 'purchases' ? o.seller : o.buyer, size: 24 }) %><span class="truncate"><%= tab === 'purchases' ? o.seller : o.buyer %></span></div></td>
+      <td><span class="st st-<%= o.status %>"><%= ST[o.status] %></span><% if (o.status === 'paid') { %><div class="xs t3"><%= u.timeLeft(o.guarantee_until) %></div><% } %></td>
+      <td class="small t2 nowrap"><%= u.dateFmt(o.created_at) %></td>
+      <td class="num"><%= u.money(tab === 'sales' ? o.price - o.commission : o.price) %></td>
+    </tr>
+    <% } %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

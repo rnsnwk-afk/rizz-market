@@ -1,0 +1,123 @@
+<%- include('../partials/header') %>
+<% const op = posts.find((p) => p.id === firstPostId); const replies = posts.filter((p) => p !== op);
+   const canReply = me && (!thread.closed || me.isStaff);
+   const actions = (p) => { %>
+  <footer class="p-actions">
+    <% if (me && me.id !== p.user_id) { %>
+      <form class="like-form inline" method="post" action="/posts/<%= p.id %>/like"><%- include('../partials/csrf') %><button class="btn btn-ghost btn-sm like <%= p.liked ? 'on' : '' %>" aria-pressed="<%= !!p.liked %>"><%- u.icon('heart') %><span><%= p.likes %></span><span class="sr-only"> Нравится</span></button></form>
+    <% } else { %>
+      <span class="btn btn-ghost btn-sm" style="cursor:default"><%- u.icon('heart') %><span><%= p.likes %></span><span class="sr-only"> Нравится</span></span>
+    <% } %>
+    <% if (canReply) { %>
+      <textarea id="raw-<%= p.id %>" hidden><%= u.stripBB(p.body).slice(0, 500) %></textarea>
+      <a href="#reply" class="btn btn-ghost btn-sm" data-quote="<%= p.id %>" data-user="<%= p.username %>"><%- u.icon('quote') %>Цитировать</a>
+    <% } %>
+    <span class="spacer"></span>
+    <a class="btn btn-ghost btn-sm btn-icon" href="/posts/<%= p.id %>" title="Ссылка на сообщение" aria-label="Ссылка на сообщение"><%- u.icon('hash') %></a>
+    <% if (me && me.id !== p.user_id) { %><a class="btn btn-ghost btn-sm btn-icon" href="/messages/to/<%= encodeURIComponent(p.username) %>" title="Написать в ЛС" aria-label="Написать в ЛС"><%- u.icon('mail') %></a><% } %>
+    <% if (me && (me.isStaff || (me.id === p.user_id && Date.now()/1000 - p.created_at < 86400))) { %><a class="btn btn-ghost btn-sm btn-icon" href="/posts/<%= p.id %>/edit" title="Изменить" aria-label="Изменить"><%- u.icon('pencil') %></a><% } %>
+    <% if (me && me.isStaff && p.id !== firstPostId) { %>
+      <form class="inline" method="post" action="/posts/<%= p.id %>/delete" data-confirm="Удалить сообщение?"><%- include('../partials/csrf') %><button class="btn btn-ghost btn-sm btn-icon" title="Удалить" aria-label="Удалить"><%- u.icon('trash-2') %></button></form>
+    <% } %>
+  </footer>
+<% }; %>
+<nav class="crumbs"><a href="/">Форум</a><%- u.icon('chevron-right') %><a href="/forums/<%= thread.forum_id %>"><%= thread.forum_title %></a></nav>
+
+<header class="th-head">
+  <div class="fi-meta">
+    <% if (thread.pinned) { %><span class="badge badge-brand"><%- u.icon('pin') %>Закреплено</span><% } %>
+    <% if (thread.closed) { %><span class="badge"><%- u.icon('lock') %>Закрыто</span><% } %>
+  </div>
+  <h1 class="th-title"><% if (thread.prefix && u.prefixLabel(thread.prefix)) { %><span class="px px-<%= thread.prefix %>"><%= u.prefixLabel(thread.prefix) %></span> <% } %><%= thread.title %></h1>
+  <div class="th-by">
+    <%- include('../partials/avatar', { name: thread.author, size: 32 }) %>
+    <%- include('../partials/user', { name: thread.author, role: thread.author_role }) %>
+    <span class="dotsep"></span><span><%= u.dateFmt(thread.created_at) %></span>
+    <span class="dotsep"></span><span><%- u.icon('message-circle', 'i-sm') %> <%= thread.replies %></span>
+    <span class="dotsep"></span><span><%- u.icon('eye', 'i-sm') %> <%= u.num(thread.views) %></span>
+    <% if (me && me.isStaff) { %>
+    <details class="menu th-mod">
+      <summary class="btn btn-secondary btn-sm"><%- u.icon('shield') %>Модерация<%- u.icon('chevron-down', 'i-sm') %></summary>
+      <div class="menu-panel">
+        <form method="post" action="/threads/<%= thread.id %>/mod"><%- include('../partials/csrf') %><input type="hidden" name="action" value="pin"><button><%- u.icon('pin') %><%= thread.pinned ? 'Открепить' : 'Закрепить' %></button></form>
+        <form method="post" action="/threads/<%= thread.id %>/mod"><%- include('../partials/csrf') %><input type="hidden" name="action" value="close"><button><%- u.icon(thread.closed ? 'lock-open' : 'lock') %><%= thread.closed ? 'Открыть' : 'Закрыть' %></button></form>
+        <div class="sep"></div>
+        <form method="post" action="/threads/<%= thread.id %>/mod" data-confirm="Удалить тему со всеми сообщениями?"><%- include('../partials/csrf') %><input type="hidden" name="action" value="delete"><button style="color:var(--danger-text)"><%- u.icon('trash-2') %>Удалить тему</button></form>
+      </div>
+    </details>
+    <% } %>
+  </div>
+</header>
+
+<% if (me) { const canPrefix = me.isStaff || (me.id === thread.user_id && !(u.PREFIXES[thread.prefix] && u.PREFIXES[thread.prefix].staff)); %>
+<div class="th-tools">
+  <% if (canPrefix) { %>
+  <form class="th-prefix" method="post" action="/threads/<%= thread.id %>/prefix"><%- include('../partials/csrf') %>
+    <label class="sr-only" for="th-prefix">Префикс темы</label>
+    <select id="th-prefix" name="prefix" data-autosubmit>
+      <option value="">Без префикса</option>
+      <% for (const [k, p] of Object.entries(u.PREFIXES)) { if (p.staff && !me.isStaff) continue; %><option value="<%= k %>" <%= thread.prefix === k ? 'selected' : '' %>><%= p.label %></option><% } %>
+    </select>
+    <noscript><button class="btn btn-ghost btn-sm">OK</button></noscript>
+  </form>
+  <% } %>
+  <form class="inline" method="post" action="/threads/<%= thread.id %>/bookmark"><%- include('../partials/csrf') %><button class="btn btn-ghost btn-sm<%= mine.bookmarked ? ' on' : '' %>" data-toggle="bookmark" data-on="В закладках" data-off="В закладки" aria-pressed="<%= !!mine.bookmarked %>"><%- u.icon('bookmark') %><span><%= mine.bookmarked ? 'В закладках' : 'В закладки' %></span></button></form>
+  <form class="inline" method="post" action="/threads/<%= thread.id %>/watch"><%- include('../partials/csrf') %><button class="btn btn-ghost btn-sm<%= mine.watching ? ' on' : '' %>" data-toggle="watch" data-on="Отслеживаете" data-off="Отслеживать" aria-pressed="<%= !!mine.watching %>"><%- u.icon('eye') %><span><%= mine.watching ? 'Отслеживаете' : 'Отслеживать' %></span></button></form>
+</div>
+<% } %>
+<% if (giveaway) { %><%- include('../partials/giveaway-card', { g: giveaway }) %><% } %>
+
+<% const postbit = (p, isOp) => { const P = u.person(p.username); %>
+  <article class="post<%= isOp ? ' post-op' : '' %><%= !isOp && p.username === thread.author ? ' by-op' : '' %>" id="post-<%= p.id %>">
+    <aside class="pb-user">
+      <a class="pb-ava" href="/users/<%= encodeURIComponent(p.username) %>" tabindex="-1" aria-hidden="true"><%- include('../partials/avatar', { name: p.username, size: 80 }) %></a>
+      <span class="pb-id">
+        <span class="pb-name"><%- include('../partials/user', { name: p.username }) %></span>
+        <span class="pb-group g-<%= P.group %>"><%= P.groupLabel %></span>
+        <% if (p.user_title) { %><span class="pb-title"><%= p.user_title %></span><% } %>
+      </span>
+      <dl class="pb-stats">
+        <div><dt>Сообщения</dt><dd><%= u.num(p.user_posts) %></dd></div>
+        <div><dt>Симпатии</dt><dd><%= u.num(p.user_likes) %></dd></div>
+        <% if (P.sales) { %><div><dt>Сделки</dt><dd><%= u.num(P.sales) %></dd></div><% } %>
+        <div><dt>Регистрация</dt><dd><%= u.dateFmt(p.user_created).split(',')[0] %></dd></div>
+      </dl>
+    </aside>
+    <div class="pb-main">
+      <header class="pb-head">
+        <a class="pb-when" href="/posts/<%= p.id %>" title="<%= u.dateFmt(p.created_at) %>"><%= u.timeAgo(p.created_at) %></a>
+        <% if (p.edited_at) { %><span class="pb-edited">изменено <%= u.timeAgo(p.edited_at, true) %></span><% } %>
+        <% if (!isOp && p.username === thread.author) { %><span class="badge badge-outline">Автор темы</span><% } %>
+        <a class="pb-num" href="/posts/<%= p.id %>">#<%= p.n %></a>
+      </header>
+      <div class="prose pb-body"><%- u.bbcode(p.body) %></div>
+      <% actions(p) %>
+    </div>
+  </article>
+<% }; %>
+<% posts.forEach((p, i) => { p.n = pg.offset + i + 1; }); %>
+<% if (op) { postbit(op, true); } %>
+
+<div class="replies-h" id="replies"><h2><%= thread.replies %> <%= u.plural(thread.replies, 'ответ', 'ответа', 'ответов') %></h2><% if (canReply) { %><a href="#reply" class="btn btn-ghost btn-sm"><%- u.icon('message-circle') %>Ответить</a><% } %></div>
+<%- include('../partials/pager', { pg }) %>
+<div class="replies posts">
+  <% for (const p of replies) { postbit(p, false); } %>
+  <% if (!replies.length && pg.page === 1) { %><div class="empty"><b>Ответов пока нет</b><span class="small">Оставьте первый ответ</span></div><% } %>
+</div>
+<%- include('../partials/pager', { pg }) %>
+
+<section id="reply" class="compose mt-24">
+  <% if (!me) { %>
+    <div class="hstack" style="justify-content:center;gap:12px;padding:8px 0"><span class="t2">Войдите, чтобы ответить</span><a class="btn btn-primary btn-sm" href="/login?next=<%= encodeURIComponent('/threads/' + thread.id) %>">Войти</a></div>
+  <% } else if (!canReply) { %>
+    <%- include('../partials/empty', { ic: 'lock', text: 'Тема закрыта для ответов' }) %>
+  <% } else { %>
+    <form method="post" action="/threads/<%= thread.id %>/reply">
+      <%- include('../partials/csrf') %>
+      <div class="compose-row"><span class="desktop-only"><%- include('../partials/avatar', { name: me.username, size: 40 }) %></span>
+        <div style="flex:1;min-width:0"><%- include('../partials/editor', { id: 'reply-body', placeholder: 'Ваш ответ. Для упоминания введите @логин' }) %></div></div>
+      <div class="compose-foot"><span class="xs t3 desktop-only">BBCode: [b], [quote], [code], [spoiler]</span><button class="btn btn-primary"><%- u.icon('send') %>Ответить</button></div>
+    </form>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

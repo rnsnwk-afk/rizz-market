@@ -1,0 +1,12 @@
+<% if (pins.length) { %>
+<details class="pins" open>
+  <summary><%- u.icon('pin') %>Закреплённые темы <span><%= pins.length %></span><%- u.icon('chevron-down', 'pin-chevron') %></summary>
+  <div class="pin-links">
+    <% for (const t of pins) { %>
+      <a class="pin-row" href="/threads/<%= t.id %>">
+        <span><%= t.title %></span><small><%- u.icon('message-circle', 'i-sm') %><%= u.num(t.replies) %></small>
+      </a>
+    <% } %>
+  </div>
+</details>
+<% } %>

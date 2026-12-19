@@ -1,0 +1,17 @@
+/* Theme: Светлая — neutral cool paper; the accent comes from the palette */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f7; --bg-elev: #fff;
+  --surface: #fff; --surface-2: #eff1f3; --surface-3: #e5e8ec;
+  --border: #dfe3e7; --border-strong: #c8ced5;
+  --text: #191c21; --text-2: #444c57; --text-3: #5b6572;
+  --success: #077451; --success-hover: #005b43; --success-text: #076b4d; --success-soft: #08755510;
+  --warning-text: #805309; --warning-soft: #b9821217;
+  --danger: #bb2944; --danger-text: #ae263e; --danger-soft: #d63b5714;
+  --info-text: #30529d; --info-soft: #3156b812;
+  --shadow-lg: 0 12px 36px #16202b1f;
+  --brand-neutral: #20242e;
+}
+.btn-success { color: #fff; }
+.name-admin { color: var(--danger-text) !important; }
+.name-moderator { color: var(--info-text) !important; }

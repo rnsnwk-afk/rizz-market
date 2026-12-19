@@ -1,0 +1,36 @@
+<% const showB = typeof showBoard === 'undefined' || showBoard; const url = '/threads/' + t.id; %>
+<article class="fcard">
+  <header class="fc-head">
+    <a class="fc-ava" href="/users/<%= encodeURIComponent(t.username) %>" tabindex="-1" aria-hidden="true"><%- include('avatar', { name: t.username, size: 24 }) %></a>
+    <span class="fc-who"><%- include('user', { name: t.username }) %></span>
+    <% if (showB && t.forum_title) { %><a class="fc-board" href="/forums/<%= t.forum_id %>"><%- u.icon(t.forum_icon || 'messages-square', 'i-sm') %><span><%= t.forum_title %></span></a><% } %>
+    <% if (t.prefix && u.prefixLabel(t.prefix)) { %><span class="px px-<%= t.prefix %>"><%= u.prefixLabel(t.prefix) %></span><% } %>
+    <% if (t.gw_prize) { %><span class="px px-gift"><%- u.icon('gift','i-sm') %><%= t.gw_status === 'open' ? u.money(t.gw_prize) : 'Итоги' %></span><% } %>
+    <% if (t.closed) { %><span class="fc-flag" title="Тема закрыта"><%- u.icon('lock','i-sm') %></span><% } %>
+    <a class="fc-time" href="<%= url %>" title="<%= u.dateFmt(t.created_at) %>"><%- u.icon('clock','i-sm') %><span class="fc-time-long"><%= u.timeAgo(t.created_at) %></span><span class="fc-time-short"><%= u.timeAgo(t.created_at, true) %></span></a>
+  </header>
+  <h3 class="fc-title"><a href="<%= url %>"><%= t.title %></a></h3>
+  <% if (t.excerpt) { %><p class="fc-text"><%= t.excerpt %></p><% } %>
+  <% if (t.image) { %><a class="fc-img" href="<%= url %>" tabindex="-1" aria-hidden="true"><img src="<%= t.image %>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a><% } %>
+  <footer class="fc-foot">
+    <% if (t.first_post_id) { %>
+      <% if (me && t.user_id !== me.id) { %>
+        <form class="like-form inline" method="post" action="/posts/<%= t.first_post_id %>/like"><%- include('csrf') %><button class="fc-chip like<%= t.liked ? ' on' : '' %>" aria-pressed="<%= !!t.liked %>" aria-label="Симпатия"><%- u.icon('heart','i-sm') %><span><%= u.num(t.first_likes) %></span></button></form>
+      <% } else { %>
+        <span class="fc-chip" title="Симпатии"><%- u.icon('heart','i-sm') %><span><%= u.num(t.first_likes) %></span></span>
+      <% } %>
+    <% } %>
+    <a class="fc-chip" href="<%= url %>#replies" title="Ответы"><%- u.icon('message-circle','i-sm') %><span><%= u.num(t.replies) %></span></a>
+    <span class="fc-stat" title="Просмотры"><%- u.icon('eye','i-sm') %><%= u.num(t.views) %></span>
+    <% if (t.hot) { %><span class="fc-hot"><%- u.icon('flame','i-sm') %>Обсуждают</span><% } %>
+  </footer>
+  <% if (t.reply) { %>
+  <a class="fc-reply" href="/posts/<%= t.reply.id %>">
+    <%- include('avatar', { name: t.reply.username, size: 28 }) %>
+    <span class="fc-reply-body">
+      <span class="fc-reply-meta"><b class="user-link g-<%= u.person(t.reply.username).group %>"><%= t.reply.username %></b><span class="dotsep"></span><span title="<%= u.dateFmt(t.reply.at) %>"><%= u.timeAgo(t.reply.at, true) %></span></span>
+      <span class="fc-reply-text"><%= t.reply.text %></span>
+    </span>
+  </a>
+  <% } %>
+</article>

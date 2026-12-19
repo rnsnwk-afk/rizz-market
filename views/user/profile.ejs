@@ -1,0 +1,67 @@
+<%- include('../partials/header') %>
+<% const rv = stats.pos + stats.neg; const online = user.last_seen && Date.now() / 1000 - user.last_seen < 900; %>
+<section class="card mb-24">
+  <div class="profile-cover"></div>
+  <div class="profile-main">
+    <%- include('../partials/avatar', { name: user.username, size: 96 }) %>
+    <div class="info">
+      <div class="hstack wrap"><% const PG = u.person(user.username); %><h1 class="g-<%= PG.group %>"><%= user.username %></h1><span class="badge pf-group g-<%= PG.group %>"><% if (PG.group === 'seller') { %><%- u.icon('circle-check') %><% } else if (PG.group === 'admin' || PG.group === 'moderator') { %><%- u.icon('shield-check') %><% } %><%= PG.groupLabel %></span><% if (user.banned) { %><span class="badge badge-danger"><%- u.icon('ban') %>Заблокирован</span><% } %></div>
+      <div class="hstack wrap t2 small mt-8" style="gap:14px">
+        <% if (user.title) { %><span><%= user.title %></span><% } %>
+        <span class="hstack gap-4"><% if (online) { %><span class="online"></span>онлайн<% } else { %><%- u.icon('clock', 'i-sm') %>был(а) <%= u.timeAgo(user.last_seen) %><% } %></span>
+        <span class="hstack gap-4"><%- u.icon('calendar', 'i-sm') %>с <%= new Date(user.created_at * 1000).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }) %></span>
+      </div>
+    </div>
+    <div class="hstack wrap">
+      <% if (me && me.id !== user.id) { %>
+        <a class="btn btn-primary" href="/messages/to/<%= encodeURIComponent(user.username) %>"><%- u.icon('mail') %>Написать</a>
+        <a class="btn btn-secondary btn-icon" href="/wallet?tab=transfer&to=<%= encodeURIComponent(user.username) %>" title="Перевести деньги" aria-label="Перевести деньги"><%- u.icon('arrow-left-right') %></a>
+      <% } %>
+      <% if (me && me.id === user.id) { %><a class="btn btn-secondary" href="/account"><%- u.icon('pencil') %>Редактировать</a><% } %>
+      <% if (me && me.isStaff) { %><a class="btn btn-secondary btn-icon" href="/admin/users/<%= user.id %>" title="В админке" aria-label="В админке"><%- u.icon('shield') %></a><% } %>
+    </div>
+  </div>
+  <div class="profile-stats">
+    <div><b><%= u.num(stats.sales) %></b><span>продаж</span></div>
+    <div><b><%= u.num(stats.purchases) %></b><span>покупок</span></div>
+    <div><b><span class="pos"><%= stats.pos %></span><span class="t3" style="font-weight:400"> / </span><span class="<%= stats.neg ? 'neg' : 't3' %>"><%= stats.neg %></span></b><span>отзывы</span></div>
+    <div><b><%= u.num(stats.posts) %></b><span>сообщений</span></div>
+    <div><b><%= u.num(user.likes) %></b><span>симпатий</span></div>
+  </div>
+</section>
+<div class="grid-main">
+  <div>
+    <nav class="tabs">
+      <a href="?tab=posts" class="<%= tab === 'posts' ? 'active' : '' %>">Сообщения</a>
+      <a href="?tab=threads" class="<%= tab === 'threads' ? 'active' : '' %>">Темы</a>
+      <a href="?tab=listings" class="<%= tab === 'listings' ? 'active' : '' %>">Товары</a>
+      <a href="?tab=reviews" id="reviews" class="<%= tab === 'reviews' ? 'active' : '' %>">Отзывы <span class="count"><%= rv %></span></a>
+    </nav>
+    <section class="card">
+      <div class="list">
+      <% if (!rows.length) { %><%- include('../partials/empty', { ic: 'inbox', text: 'Здесь пока пусто' }) %><% } %>
+      <% if (tab === 'posts') { for (const p of rows) { %>
+        <a class="row-link" href="/posts/<%= p.id %>" style="display:block">
+          <div class="hstack"><b class="truncate"><%= p.title %></b><span class="xs t3 nowrap" style="margin-left:auto"><%= u.timeAgo(p.created_at) %></span></div>
+          <p class="small t2 clamp-2 mt-8"><%= u.stripBB(p.body).slice(0, 240) %></p>
+        </a>
+      <% } } else if (tab === 'threads') { for (const t of rows) { %>
+        <a class="row-link" href="/threads/<%= t.id %>"><div class="truncate" style="flex:1"><b class="truncate" style="display:block"><%= t.title %></b><div class="xs t3"><%= t.forum_title %> · <%= u.timeAgo(t.created_at) %></div></div><span class="badge"><%- u.icon('message-circle') %><%= t.replies %></span></a>
+      <% } } else if (tab === 'listings') { for (const l of rows) { %>
+        <a class="row-link" href="/market/<%= l.id %>"><span class="truncate" style="flex:1;font-weight:550"><%= l.title %></span><span class="mono" style="font-weight:600"><%= u.money(l.price) %></span></a>
+      <% } } else { for (const r of rows) { %>
+        <div class="row-link" style="align-items:flex-start">
+          <%- include('../partials/avatar', { name: r.author, size: 32 }) %>
+          <div style="flex:1;min-width:0"><div class="hstack"><b><%= r.author %></b><span class="badge <%= r.positive ? 'badge-success' : 'badge-danger' %>"><%- u.icon(r.positive ? 'thumbs-up' : 'thumbs-down') %></span><span class="xs t3" style="margin-left:auto"><%= u.timeAgo(r.created_at) %></span></div>
+          <div class="xs t3 mt-8 truncate"><%= r.title %></div><% if (r.text) { %><p class="t2 mt-8"><%= r.text %></p><% } %></div>
+        </div>
+      <% } } %>
+      </div>
+    </section>
+  </div>
+  <aside class="card">
+    <div class="card-head"><%- u.icon('user') %><h2>О себе</h2></div>
+    <div class="card-body prose small"><%- user.about ? u.bbcode(user.about) : '<span class="t3">Пользователь ничего о себе не рассказал</span>' %></div>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

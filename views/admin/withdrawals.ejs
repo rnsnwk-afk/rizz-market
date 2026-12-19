@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<div class="grid-side">
+  <%- include('_nav') %>
+  <div>
+    <div class="page-head"><div><h1>Заявки на вывод</h1><p class="sub">Переводы выполняются вручную, затем отмечаются здесь</p></div></div>
+    <nav class="tabs">
+      <a href="?status=pending" class="<%= status === 'pending' ? 'active' : '' %>">Ожидают</a>
+      <a href="?status=done" class="<%= status === 'done' ? 'active' : '' %>">Выполнены</a>
+      <a href="?status=rejected" class="<%= status === 'rejected' ? 'active' : '' %>">Отклонены</a>
+    </nav>
+    <section class="card">
+      <% if (!items.length) { %><%- include('../partials/empty', { ic: 'banknote', text: 'Заявок нет' }) %><% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Пользователь</th><th>Способ</th><th>Реквизиты</th><th>Дата</th><th class="num">Сумма</th><% if (status === 'pending') { %><th></th><% } %></tr></thead>
+        <tbody><% for (const w of items) { %>
+        <tr>
+          <td><a class="user-link" href="/admin/users/<%= w.user_id %>"><%= w.username %></a></td>
+          <td class="t2"><%= METHODS[w.method] %></td>
+          <td class="mono small"><%= w.details %></td>
+          <td class="small t2 nowrap"><%= u.dateFmt(w.created_at) %></td>
+          <td class="num" style="font-weight:600"><%= u.money(w.amount) %></td>
+          <% if (status === 'pending') { %>
+          <td class="nowrap" style="text-align:right">
+            <form class="inline" method="post" action="/admin/withdrawals/<%= w.id %>" data-confirm="Отметить как выплаченное?"><%- include('../partials/csrf') %><button class="btn btn-success btn-sm" name="action" value="done"><%- u.icon('check') %>Выплачено</button></form>
+            <form class="inline" method="post" action="/admin/withdrawals/<%= w.id %>" data-confirm="Отклонить и вернуть деньги на баланс?"><%- include('../partials/csrf') %><button class="btn btn-danger btn-sm btn-icon" name="action" value="reject" aria-label="Отклонить"><%- u.icon('x') %></button></form>
+          </td>
+          <% } %>
+        </tr>
+        <% } %></tbody>
+      </table></div>
+      <% } %>
+    </section>
+  </div>
+</div>
+<%- include('../partials/footer') %>

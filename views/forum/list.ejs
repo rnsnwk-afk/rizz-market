@@ -1,0 +1,7 @@
+<%- include('../partials/header') %>
+<section class="fhero"><div class="fh-text"><h1 class="fh-title"><%= title %></h1><div class="fh-pulse"><span><b><%= threads.length %></b> <%= u.plural(threads.length, 'тема', 'темы', 'тем') %></span></div></div></section>
+<div class="feed-list">
+  <% for (const t of threads) { %><%- include('../partials/thread-item', { t }) %><% } %>
+  <% if (!threads.length) { %><div class="empty"><div class="empty-icon"><%- u.icon(title === 'Закладки' ? 'bookmark' : 'eye') %></div><b>Пока пусто</b><span class="small"><%= emptyText %></span></div><% } %>
+</div>
+<%- include('../partials/footer') %>

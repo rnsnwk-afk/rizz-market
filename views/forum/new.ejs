@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<nav class="crumbs"><a href="/">Форум</a><%- u.icon('chevron-right') %><% if (forum) { %><a href="/forums/<%= forum.id %>"><%= forum.title %></a><%- u.icon('chevron-right') %><% } %><span>Новая тема</span></nav>
+<section class="fhero"><div class="fh-text"><h1 class="fh-title">Новая тема</h1><p class="fh-desc">Опишите суть темы в заголовке, а подробности добавьте в сообщение.</p></div></section>
+<form class="compose" method="post" action="<%= forum ? '/forums/' + forum.id + '/new' : '/new' %>">
+  <%- include('../partials/csrf') %>
+  <% if (!forum) { %>
+  <div class="field">
+    <label for="t-forum">Раздел</label>
+    <select id="t-forum" name="forum_id" required>
+      <option value="">Выберите раздел</option>
+      <% let lastCat = null; for (const f of forums) { if (f.cat_title !== lastCat) { if (lastCat !== null) { %></optgroup><% } lastCat = f.cat_title; %><optgroup label="<%= f.cat_title %>"><% } %>
+        <option value="<%= f.id %>" <%= selected === f.id ? 'selected' : '' %>><%= f.title %></option>
+      <% } if (lastCat !== null) { %></optgroup><% } %>
+    </select>
+  </div>
+  <% } %>
+  <div class="t-title-row">
+    <div class="field"><label for="t-prefix">Префикс</label>
+      <select id="t-prefix" name="prefix">
+        <option value="">Без префикса</option>
+        <% for (const [k, p] of Object.entries(u.PREFIXES)) { if (p.staff && !me.isStaff) continue; %><option value="<%= k %>"><%= p.label %></option><% } %>
+      </select>
+    </div>
+    <div class="field"><label for="t-title">Заголовок</label><input type="text" id="t-title" name="title" required minlength="3" maxlength="150" placeholder="Как проверить аккаунт перед покупкой?"></div>
+  </div>
+  <div class="field" style="margin-bottom:0"><label for="thread-body">Сообщение</label><%- include('../partials/editor', { id: 'thread-body' }) %></div>
+  <div class="compose-foot"><span class="xs t3">Поддерживается BBCode</span><a class="btn btn-ghost" href="<%= forum ? '/forums/' + forum.id : '/' %>">Отмена</a><button class="btn btn-primary"><%- u.icon('send') %>Опубликовать</button></div>
+</form>
+<%- include('../partials/footer') %>

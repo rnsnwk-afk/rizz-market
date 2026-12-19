@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<div class="auth card">
+  <form class="card-body" method="post" action="/login">
+    <%- include('partials/logo') %>
+    <h1>Вход в <%= siteName %></h1>
+    <%- include('partials/csrf') %>
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="field"><label for="l-login">Логин или почта</label><input type="text" id="l-login" name="login" required autofocus autocomplete="username"></div>
+    <div class="field"><label for="l-pass">Пароль</label><input type="password" id="l-pass" name="password" required autocomplete="current-password"></div>
+    <button class="btn btn-primary btn-lg btn-block">Войти</button>
+    <p class="center t2 mt-24">Нет аккаунта? <a class="link" href="/register">Зарегистрироваться</a></p>
+  </form>
+</div>
+<%- include('partials/footer') %>

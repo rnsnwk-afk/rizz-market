@@ -1,0 +1,5 @@
+<%- include('../partials/header') %>
+<section class="fhero mk-hero"><div class="fh-text"><h1 class="fh-title">Избранное</h1><div class="fh-pulse"><span><b><%= listings.length %></b> <%= u.plural(listings.length, 'товар', 'товара', 'товаров') %></span></div></div></section>
+<% if (listings.length) { %><%- include('../partials/offers') %>
+<% } else { %><div class="empty"><div class="empty-icon"><%- u.icon('heart') %></div><b>В избранном пусто</b><span class="small">На странице товара нажмите «В избранное»</span></div><% } %>
+<%- include('../partials/footer') %>

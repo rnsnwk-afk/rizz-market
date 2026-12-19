@@ -1,0 +1,23 @@
+<% const reviews = l.seller_pos + l.seller_neg;
+   const rating = reviews ? (5 * l.seller_pos / reviews).toFixed(1).replace('.', ',') : null;
+   const days = l.guarantee_hours / 24; %>
+<a class="tag-card" href="/market/<%= l.id %>" style="--c:<%= u.catColor(l.cat_slug) %>">
+  <div class="tag-product">
+    <span class="tag-cat"><%- u.icon(l.cat_icon) %></span>
+    <div>
+      <span class="tag-title clamp-2"><%= l.title %></span>
+      <div class="tag-meta"><%= l.cat_title %><span class="dotsep"></span><%= u.timeAgo(l.bumped_at) %></div>
+    </div>
+  </div>
+  <div class="tag-seller">
+    <%- include('avatar', { name: l.seller, size: 32 }) %>
+    <span class="tag-name truncate"><%= l.seller %></span>
+    <% if (rating) { %>
+      <span class="rating"><%- u.icon('star') %><span class="sr-only">Рейтинг </span><%= rating %></span>
+    <% } else { %>
+      <span class="seller-sales"><%= l.seller_sales ? l.seller_sales + ' ' + u.plural(l.seller_sales, 'сделка', 'сделки', 'сделок') : 'Нет отзывов' %></span>
+    <% } %>
+  </div>
+  <span class="tag-guard"><%- u.icon('shield-check') %><span class="sr-only">Гарантия </span><%= days >= 3 && Number.isInteger(days) ? days + ' ' + u.plural(days, 'день', 'дня', 'дней') : l.guarantee_hours + ' ч' %></span>
+  <div class="tag-bottom"><span class="price"><%= u.money(l.price) %></span></div>
+</a>

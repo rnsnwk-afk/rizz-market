@@ -1,0 +1,69 @@
+<%- include('../partials/header') %>
+<nav class="crumbs"><a href="/market">Маркет</a><%- u.icon('chevron-right') %><span><%= l.id ? 'Редактирование' : 'Новое объявление' %></span></nav>
+<div class="page-head"><div><h1><%= l.id ? 'Редактирование объявления' : 'Новое объявление' %></h1></div></div>
+<div class="grid-main">
+  <form class="vstack" method="post" action="<%= l.id ? '/market/' + l.id + '/edit' : '/market/new' %>">
+    <%- include('../partials/csrf') %>
+    <section class="card">
+      <div class="card-head"><h2>Основное</h2></div>
+      <div class="card-body">
+        <div class="field">
+          <label for="f-cat">Категория</label>
+          <select name="category_id" id="f-cat" required>
+            <option value="">Выберите категорию</option>
+            <% for (const c of cats) { %><option value="<%= c.id %>" <%= +l.category_id === c.id ? 'selected' : '' %>><%= c.title %></option><% } %>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-title">Название</label>
+          <input type="text" id="f-title" name="title" value="<%= l.title || '' %>" required minlength="5" maxlength="120" placeholder="Steam-аккаунт, 140 игр, 9 лет, родная почта">
+          <span class="hint">Укажите товар и ключевые условия в 5–120 символах.</span>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="ldesc">Описание</label>
+          <%- include('../partials/editor', { id: 'ldesc', name: 'description', value: l.description || '', placeholder: 'Что входит, характеристики, условия передачи', optional: true }) %>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Товар</h2><span class="badge badge-brand" style="margin-left:auto"><%- u.icon('lock') %>Скрыто</span></div>
+      <div class="card-body">
+        <div class="field" style="margin-bottom:0">
+          <label for="f-secret">Данные для покупателя</label>
+          <textarea id="f-secret" name="secret" required style="min-height:110px;font-family:var(--mono);font-size:13px" placeholder="login:password, ключ активации, ссылка или инструкция"><%= l.secret || '' %></textarea>
+          <span class="hint">Покупатель увидит эти данные сразу после оплаты.</span>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Цена и гарантия</h2></div>
+      <div class="card-body">
+        <div class="field">
+          <label for="f-price">Цена</label>
+          <div class="input-suffix" style="max-width:240px"><input type="text" id="f-price" name="price" value="<%= l.price || '' %>" required inputmode="decimal" placeholder="500" class="mono"><span>₽</span></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <span class="label">Срок гарантии</span>
+          <div class="option-cards">
+            <% for (const [h, t, s] of [[12, '12 часов', 'ключи'], [24, '24 часа', 'стандарт'], [72, '3 дня', 'аккаунты'], [168, '7 дней', 'услуги']]) { %>
+              <label><input type="radio" name="guarantee_hours" value="<%= h %>" <%= +(l.guarantee_hours || 24) === h ? 'checked' : '' %>><%= t %><span><%= s %></span></label>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="hstack wrap"><button class="btn btn-primary btn-lg"><%- u.icon(l.id ? 'check' : 'send') %><%= l.id ? 'Сохранить изменения' : 'Опубликовать' %></button><a href="<%= l.id ? '/market/' + l.id : '/market' %>" class="btn btn-ghost btn-lg">Отмена</a></div>
+  </form>
+  <aside class="vstack sticky">
+    <section class="card">
+      <div class="card-head"><%- u.icon('info') %><h2>Как проходит сделка</h2></div>
+      <div class="card-body vstack small t2">
+        <div class="hstack" style="align-items:flex-start;gap:12px"><span class="tile-icon sm" style="--c:#7C5CFF"><%- u.icon('wallet') %></span><p>Покупатель оплачивает — деньги замораживаются в холде.</p></div>
+        <div class="hstack" style="align-items:flex-start;gap:12px"><span class="tile-icon sm" style="--c:#0EA5E9"><%- u.icon('key-round') %></span><p>Он сразу получает данные и проверяет товар.</p></div>
+        <div class="hstack" style="align-items:flex-start;gap:12px"><span class="tile-icon sm" style="--c:#22C55E"><%- u.icon('banknote') %></span><p>После подтверждения или окончания гарантии деньги зачисляются вам за вычетом комиссии.</p></div>
+      </div>
+    </section>
+    <div class="alert alert-warning" style="margin:0"><%- u.icon('triangle-alert') %><div>Запрещено продавать украденное и взломанное. <a class="link" href="/rules">Правила</a></div></div>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

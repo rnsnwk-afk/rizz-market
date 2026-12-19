@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<nav class="crumbs"><a href="/messages"><%- u.icon('arrow-left') %>Сообщения</a></nav>
+<section class="card" style="max-width:820px">
+  <div class="card-head">
+    <%- include('../partials/avatar', { name: c.other.username, size: 32 }) %>
+    <div><%- include('../partials/user', { name: c.other.username, role: c.other.role, banned: c.other.banned }) %><div class="xs t3"><%= Date.now() / 1000 - c.other.last_seen < 900 ? 'онлайн' : 'был(а) ' + u.timeAgo(c.other.last_seen) %></div></div>
+  </div>
+  <%- include('../partials/pager', { pg }) %>
+  <div class="chat">
+    <% for (const m of msgs) { %>
+      <div class="msg <%= m.sender_id === me.id ? 'mine' : '' %>">
+        <div class="bubble prose" style="font-size:14px;line-height:1.55"><%- u.bbcode(m.body) %></div>
+        <div class="mh"><%= u.dateFmt(m.created_at) %></div>
+      </div>
+    <% } %>
+    <% if (!msgs.length) { %><%- include('../partials/empty', { ic: 'message-circle', text: 'Начните диалог' }) %><% } %>
+    <div id="bottom"></div>
+  </div>
+  <form class="composer" method="post">
+    <%- include('../partials/csrf') %>
+    <textarea name="body" required maxlength="5000" placeholder="Сообщение…" aria-label="Сообщение"></textarea>
+    <button class="btn btn-primary btn-icon" aria-label="Отправить" style="height:40px;width:40px"><%- u.icon('send') %></button>
+  </form>
+</section>
+<p class="xs t3 mt-16 hstack"><%- u.icon('shield-alert', 'i-sm') %>Администрация никогда не просит пароли и переводы в личных сообщениях.</p>
+<%- include('../partials/footer') %>

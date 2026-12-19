@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+<div class="page-head"><h1>Поиск</h1></div>
+<form action="/search" class="toolbar"><div class="input-icon"><%- u.icon('search') %><input type="search" name="q" aria-label="Товары, темы, пользователи" value="<%= q %>" placeholder="Товары, темы, пользователи" autofocus></div><button class="btn btn-primary">Найти</button></form>
+<% if (q.length < 2) { %>
+  <div class="card"><%- include('partials/empty', { ic: 'search', text: 'Введите запрос', sub: 'Минимум 2 символа' }) %></div>
+<% } else { %>
+<div class="grid-main">
+  <section class="card">
+    <div class="card-head"><%- u.icon('messages-square') %><h2>Темы форума</h2><span class="badge" style="margin-left:auto"><%= threads.length %></span></div>
+    <div class="list">
+      <% for (const t of threads) { %>
+      <a class="search-result" href="/threads/<%= t.id %>">
+        <%- include('partials/avatar', { name: t.username, size: 36 }) %>
+        <div>
+          <b class="clamp-2"><%= t.title %></b>
+          <div class="sub"><span><%= t.forum_title %></span><span class="dotsep"></span><%= u.timeAgo(t.last_post_at) %></div>
+        </div>
+        <span class="nums"><%- u.icon('message-circle','i-sm') %><%= u.num(t.replies) %></span>
+      </a>
+      <% } %>
+      <% if (!threads.length) { %><%- include('partials/empty', { ic: 'search-x', text: 'Ничего не найдено' }) %><% } %>
+    </div>
+  </section>
+  <aside class="vstack">
+    <section class="card">
+      <div class="card-head"><%- u.icon('store') %><h2>Товары</h2><span class="badge" style="margin-left:auto"><%= listings.length %></span></div>
+      <div class="list">
+        <% for (const l of listings) { %><a class="row-link" href="/market/<%= l.id %>"><span class="truncate small" style="flex:1"><%= l.title %></span><span class="mono small"><%= u.money(l.price) %></span></a><% } %>
+        <% if (!listings.length) { %><div class="card-body t3 small">Нет совпадений</div><% } %>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><%- u.icon('users') %><h2>Пользователи</h2></div>
+      <div class="list">
+        <% for (const x of users) { %><a class="row-link" href="/users/<%= encodeURIComponent(x.username) %>"><%- include('partials/avatar', { name: x.username, size: 28 }) %><span class="user-link <%= x.role !== 'user' ? 'name-' + x.role : '' %>" style="flex:1"><%= x.username %></span><span class="xs t3 hstack gap-4"><%- u.icon('heart', 'i-sm') %><%= x.likes %></span></a><% } %>
+        <% if (!users.length) { %><div class="card-body t3 small">Нет совпадений</div><% } %>
+      </div>
+    </section>
+  </aside>
+</div>
+<% } %>
+<%- include('partials/footer') %>

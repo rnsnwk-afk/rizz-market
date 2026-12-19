@@ -1,0 +1,12 @@
+<div class="editor-bar" data-for="<%= id %>">
+  <button type="button" data-tag="b" title="Жирный" aria-label="Жирный"><%- u.icon('bold') %></button>
+  <button type="button" data-tag="i" title="Курсив" aria-label="Курсив"><%- u.icon('italic') %></button>
+  <button type="button" data-tag="u" title="Подчёркнутый" aria-label="Подчёркнутый"><%- u.icon('underline') %></button>
+  <button type="button" data-tag="s" title="Зачёркнутый" aria-label="Зачёркнутый"><%- u.icon('strikethrough') %></button>
+  <button type="button" data-tag="url" title="Ссылка" aria-label="Ссылка"><%- u.icon('link') %></button>
+  <button type="button" data-tag="img" title="Картинка" aria-label="Картинка"><%- u.icon('image') %></button>
+  <button type="button" data-tag="quote" title="Цитата" aria-label="Цитата"><%- u.icon('quote') %></button>
+  <button type="button" data-tag="code" title="Код" aria-label="Код"><%- u.icon('code') %></button>
+  <button type="button" data-tag="spoiler" title="Спойлер" aria-label="Спойлер"><%- u.icon('eye-off') %></button>
+</div>
+<textarea name="<%= typeof name !== 'undefined' ? name : 'body' %>" id="<%= id %>" <%= typeof optional !== 'undefined' ? '' : 'required' %> placeholder="<%= typeof placeholder !== 'undefined' ? placeholder : 'Текст сообщения' %>"><%= typeof value !== 'undefined' ? value : '' %></textarea>

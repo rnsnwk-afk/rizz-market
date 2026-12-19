@@ -1,0 +1,21 @@
+<% if (typeof ticker !== 'undefined' && ticker.length && path !== '/') { %><%- include('ticker', {items: ticker}) %><% } %>
+</main>
+<footer class="footer">
+  <div class="container foot">
+    <span class="foot-mark"><%- include('logo') %><span><%= siteName %></span></span>
+    <nav class="foot-links" aria-label="Информация">
+      <a href="/about">О проекте</a><a href="/rules">Правила</a><a href="/about#team">Связаться с нами</a><a href="/members">Участники</a>
+    </nav>
+    <span class="foot-note">© <%= new Date().getFullYear() %> <%= siteName %> · Сделки через гарант</span>
+  </div>
+</footer>
+<% if (!cookieOk) { %>
+<div class="cookie" data-cookie role="region" aria-label="Уведомление о cookie">
+  <p>Мы используем cookie, чтобы вы оставались в аккаунте и сайт работал. <a class="link" href="/rules">Подробнее</a></p>
+  <button type="button" class="btn btn-secondary btn-sm">Понятно</button>
+</div>
+<% } %>
+</div><!-- .app-col -->
+</div><!-- .app -->
+</body>
+</html>

@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<nav class="crumbs"><a href="/giveaways">Розыгрыши</a><%- u.icon('chevron-right') %><span>Новый розыгрыш</span></nav>
+<section class="fhero"><div class="fh-text"><h1 class="fh-title">Новый розыгрыш</h1><p class="fh-desc">Фонд спишется с баланса сразу и будет заморожен. Если никто не примет участие — деньги вернутся.</p></div></section>
+<form class="compose" method="post" action="/giveaways/new">
+  <%- include('../partials/csrf') %>
+  <div class="field"><label for="g-title">Название</label><input type="text" id="g-title" name="title" value="<%= form.title || '' %>" required minlength="3" maxlength="150" placeholder="Например: 500 ₽ на баланс трём участникам"></div>
+  <div class="row-2">
+    <div class="field"><label for="g-prize">Призовой фонд</label><div class="input-suffix"><input type="text" id="g-prize" name="prize" value="<%= form.prize || '' %>" required inputmode="decimal" placeholder="500" class="mono"><span>₽</span></div><span class="hint">На балансе: <b class="mono"><%= u.money(me.balance) %></b></span></div>
+    <div class="field"><span class="label">Победителей</span><div class="option-cards" style="grid-template-columns:repeat(4,1fr)"><% for (const w of [1, 2, 3, 5]) { %><label><input type="radio" name="winners" value="<%= w %>" <%= +form.winners === w ? 'checked' : '' %>><%= w %></label><% } %></div></div>
+  </div>
+  <div class="field"><span class="label">Длительность</span><div class="option-cards"><% for (const [h, t] of Object.entries(durations)) { %><label><input type="radio" name="hours" value="<%= h %>" <%= +form.hours === +h ? 'checked' : '' %>><%= t %></label><% } %></div></div>
+  <div class="field"><span class="label">Условие участия</span><div class="option-cards"><% for (const [n, t] of [[0, 'без условий'], [5, 'от 5 ♥'], [10, 'от 10 ♥'], [30, 'от 30 ♥']]) { %><label><input type="radio" name="min_likes" value="<%= n %>" <%= +form.minLikes === n ? 'checked' : '' %>><%= t %></label><% } %></div><span class="hint">♥ — симпатии на форуме: отсекают свежие фейковые аккаунты</span></div>
+  <div class="field" style="margin-bottom:0"><label for="gw-body">Описание</label><%- include('../partials/editor', { id: 'gw-body', value: form.body || '', placeholder: 'Пара слов от организатора', optional: true }) %></div>
+  <div class="compose-foot"><a class="btn btn-ghost" href="/giveaways">Отмена</a><button class="btn btn-primary" data-confirm="Фонд спишется с баланса и будет заморожен до итогов. Запустить розыгрыш?"><%- u.icon('gift') %>Запустить</button></div>
+</form>
+<%- include('../partials/footer') %>

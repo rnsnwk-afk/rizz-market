@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<section class="fhero"><div class="fh-text"><h1 class="fh-title">Участники</h1><p class="fh-desc">Самые активные на форуме, лучшие продавцы и новички.</p></div></section>
+<nav class="tabs ftabs">
+  <a href="?tab=active" class="<%= tab === 'active' ? 'active' : '' %>">Активные</a>
+  <a href="?tab=sellers" class="<%= tab === 'sellers' ? 'active' : '' %>">Продавцы</a>
+  <a href="?tab=new" class="<%= tab === 'new' ? 'active' : '' %>">Новички</a>
+</nav>
+<div class="mgrid">
+  <% users.forEach((x, i) => { %>
+  <a class="member" href="/users/<%= encodeURIComponent(x.username) %>">
+    <span class="m-rank mono"><%= i + 1 %></span>
+    <%- include('../partials/avatar', { name: x.username, size: 48 }) %>
+    <span class="m-name"><b class="<%= x.role !== 'user' ? 'name-' + x.role : '' %>"><%= x.username %></b><span class="truncate"><%= x.title || (x.role === 'admin' ? 'администратор' : x.role === 'moderator' ? 'модератор' : 'участник') %></span></span>
+    <span class="m-stats"><span><b><%= x.posts %></b>сообщ.</span><span><b><%= x.likes %></b>лайков</span><span><b><%= x.sales %></b>продаж</span></span>
+  </a>
+  <% }) %>
+</div>
+<%- include('../partials/footer') %>

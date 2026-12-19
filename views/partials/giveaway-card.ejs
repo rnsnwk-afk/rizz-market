@@ -1,0 +1,28 @@
+<% const open = g.status === 'open' && g.ends_at > Date.now() / 1000; %>
+<section class="gw-card <%= open ? 'is-open' : 'is-done' %>" aria-label="Розыгрыш">
+  <div class="gw-top">
+    <span class="gw-k"><%- u.icon('gift') %>Розыгрыш</span>
+    <span class="badge <%= open ? 'badge-success' : '' %>"><span class="dot"></span><%= open ? 'идёт' : 'завершён' %></span>
+  </div>
+  <div class="gw-grid">
+    <div><span class="gw-lbl">Призовой фонд</span><b class="gw-prize"><%= u.money(g.prize) %></b><span class="gw-sub"><%= g.winners %> <%= u.plural(g.winners, 'победитель', 'победителя', 'победителей') %> · от <%= g.host %></span></div>
+    <div><span class="gw-lbl"><%= open ? 'До итогов' : 'Итоги подведены' %></span><b class="gw-timer"<% if (open) { %> data-countdown="<%= g.ends_at %>" data-long="1"<% } %>><%= open ? u.timeLeft(g.ends_at) : u.timeAgo(g.finished_at) %></b><span class="gw-sub"><%= u.dateFmt(g.ends_at) %></span></div>
+    <div><span class="gw-lbl">Участники</span><b class="gw-count"><%= g.entries %></b><span class="gw-sub"><%= g.min_likes ? 'от ' + g.min_likes + ' симпатий' : 'без условий' %></span></div>
+  </div>
+  <% if (g.faces.length) { %><div class="facepile gw-faces"><% for (const n of g.faces) { %><%- include('avatar', { name: n, size: 28 }) %><% } %><% if (g.entries > g.faces.length) { %><span class="fp-more">+<%= g.entries - g.faces.length %></span><% } %></div><% } %>
+  <% if (open) { %>
+    <% if (!me) { %>
+      <a class="btn btn-primary btn-lg gw-btn" href="/login?next=<%= encodeURIComponent('/threads/' + g.thread_id) %>"><%- u.icon('log-in') %>Войти и участвовать</a>
+    <% } else if (me.id === g.user_id) { %>
+      <p class="gw-note"><%- u.icon('info', 'i-sm') %>Это ваш розыгрыш — фонд заморожен, победители получат деньги автоматически.</p>
+    <% } else if (g.joined) { %>
+      <button class="btn btn-secondary btn-lg gw-btn" disabled><%- u.icon('circle-check') %>Вы участвуете</button>
+    <% } else { %>
+      <form method="post" action="/giveaways/<%= g.id %>/join"><%- include('csrf') %><button class="btn btn-primary btn-lg gw-btn"><%- u.icon('dice') %>Участвовать</button></form>
+    <% } %>
+  <% } else if (g.winnerList.length) { %>
+    <div class="gw-winners"><% for (const w of g.winnerList) { %><a href="/users/<%= encodeURIComponent(w.username) %>" class="gw-win"><%- u.icon('crown') %><%- include('avatar', { name: w.username, size: 24 }) %><b><%= w.username %></b><span class="mono"><%= u.money(w.amount) %></span></a><% } %></div>
+  <% } else { %>
+    <p class="gw-note">Участников не было — фонд вернулся автору.</p>
+  <% } %>
+</section>

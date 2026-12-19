@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<div class="grid-side">
+  <%- include('_nav') %>
+  <div class="vstack">
+    <div class="page-head" style="margin-bottom:0">
+      <%- include('../partials/avatar', { name: user.username, size: 64 }) %>
+      <div><div class="hstack wrap"><h1><%= user.username %></h1><%- include('../partials/role', { role: user.role }) %><% if (user.banned) { %><span class="badge badge-danger"><%- u.icon('ban') %>Заблокирован<%= user.ban_reason ? ': ' + user.ban_reason : '' %></span><% } %></div><p class="sub"><%= user.email %> · ID <%= user.id %></p></div>
+      <a class="btn btn-secondary" style="margin-left:auto" href="/users/<%= encodeURIComponent(user.username) %>"><%- u.icon('external-link') %>Профиль</a>
+    </div>
+    <div class="stats" style="margin:0">
+      <div class="stat"><div class="label">Баланс</div><div class="value"><%= u.money(user.balance) %></div></div>
+      <div class="stat"><div class="label">В холде</div><div class="value"><%= u.money(user.hold) %></div></div>
+      <div class="stat"><div class="label">Регистрация</div><div class="value" style="font-size:16px"><%= u.dateFmt(user.created_at) %></div></div>
+      <div class="stat"><div class="label">Последний визит</div><div class="value" style="font-size:16px"><%= user.last_seen ? u.timeAgo(user.last_seen) : '—' %></div></div>
+    </div>
+    <div class="grid-2">
+      <form class="card" method="post">
+        <div class="card-head"><%- u.icon('ban') %><h2>Блокировка</h2></div>
+        <div class="card-body">
+          <%- include('../partials/csrf') %>
+          <% if (user.banned) { %>
+            <input type="hidden" name="action" value="unban"><button class="btn btn-secondary btn-block">Разблокировать</button>
+          <% } else { %>
+            <input type="hidden" name="action" value="ban">
+            <div class="field"><label for="ban-reason">Причина</label><input id="ban-reason" type="text" name="reason" maxlength="200" placeholder="Видна пользователю"></div>
+            <button class="btn btn-danger btn-block" data-confirm="Заблокировать пользователя?">Заблокировать</button>
+            <p class="hint mt-8">Объявления будут сняты, сессии завершены.</p>
+          <% } %>
+        </div>
+      </form>
+      <% if (me.isAdmin) { %>
+      <section class="card">
+        <div class="card-head"><%- u.icon('shield') %><h2>Роль и статус</h2></div>
+        <div class="card-body vstack">
+          <form method="post" class="hstack"><%- include('../partials/csrf') %><input type="hidden" name="action" value="role">
+            <select name="role" style="flex:1"><% for (const [r, t] of [['user', 'Пользователь'], ['moderator', 'Модератор'], ['admin', 'Администратор']]) { %><option value="<%= r %>" <%= user.role === r ? 'selected' : '' %>><%= t %></option><% } %></select>
+            <button class="btn btn-secondary">Сменить</button></form>
+          <form method="post" class="hstack"><%- include('../partials/csrf') %><input type="hidden" name="action" value="title">
+            <input type="text" name="title" aria-label="Название" value="<%= user.title || '' %>" placeholder="Статус под ником" style="flex:1"><button class="btn btn-secondary">OK</button></form>
+        </div>
+      </section>
+      <% } %>
+    </div>
+    <% if (me.isAdmin) { %>
+    <form class="card" method="post" data-confirm="Изменить баланс пользователя?">
+      <div class="card-head"><%- u.icon('coins') %><h2>Корректировка баланса</h2></div>
+      <div class="card-body hstack wrap">
+        <%- include('../partials/csrf') %><input type="hidden" name="action" value="balance">
+        <select name="sign" style="width:80px"><option value="+">+</option><option value="-">−</option></select>
+        <div class="input-suffix" style="width:160px"><input type="text" name="amount" aria-label="Сумма" placeholder="Сумма" required class="mono"><span>₽</span></div>
+        <input type="text" name="comment" placeholder="Комментарий (видит пользователь)" style="flex:1;min-width:200px">
+        <button class="btn btn-primary">Применить</button>
+      </div>
+    </form>
+    <% } %>
+    <section class="card">
+      <div class="card-head"><%- u.icon('history') %><h2>Последние операции</h2></div>
+      <% if (!txs.length) { %><%- include('../partials/empty', { ic: 'receipt', text: 'Нет операций' }) %><% } else { %>
+      <div class="table-wrap"><table class="table"><tbody>
+        <% for (const t of txs) { %><tr><td class="small t2 nowrap"><%= u.dateFmt(t.created_at) %></td><td><span class="badge"><%= t.type %></span></td><td class="small"><%= t.comment %></td><td class="num <%= t.amount > 0 ? 'pos' : '' %>"><%= t.amount > 0 ? '+' : '−' %><%= u.money(Math.abs(t.amount)) %></td></tr><% } %>
+      </tbody></table></div>
+      <% } %>
+    </section>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,124 @@
+<%- include('../partials/header') %>
+<% const rv = stats.pos + stats.neg; const rating = rv ? (5 * stats.pos / rv).toFixed(1).replace('.', ',') : null;
+   const STATUS = { active: ['badge-success', 'В продаже'], sold: ['', 'Продано'], closed: ['', 'Снято с продажи'], blocked: ['badge-danger', 'Заблокировано'] }; %>
+<nav class="crumbs"><a href="/market">Маркет</a><%- u.icon('chevron-right') %><a href="/market?cat=<%= l.cat_slug %>"><%= l.cat_title %></a><%- u.icon('chevron-right') %><span class="truncate">#<%= l.id %></span></nav>
+<div class="listing-grid">
+  <div class="vstack lg-main">
+    <article class="card" style="--c:<%= u.catColor(l.cat_slug) %>">
+      <div class="product-hero">
+        <span class="tile-icon"><%- u.icon(l.cat_icon) %></span>
+        <div style="min-width:0">
+          <div class="hstack wrap"><span class="badge <%= STATUS[l.status][0] %>"><span class="dot"></span><%= STATUS[l.status][1] %></span></div>
+          <h1><%= l.title %></h1>
+          <div class="meta">
+            <span><%- u.icon('clock', 'i-sm') %><%= u.timeAgo(l.bumped_at) %></span>
+            <span><%- u.icon('eye', 'i-sm') %><%= u.num(l.views) %> <%= u.plural(l.views,'просмотр','просмотра','просмотров') %></span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <h3 class="mb-16">Описание</h3>
+        <div class="prose"><%- l.description ? u.bbcode(l.description) : '<span class="t3">Продавец не добавил описание</span>' %></div>
+      </div>
+      <div class="card-foot">
+        <div class="features">
+          <div><%- u.icon('zap', 'i-lg') %><div><b>Выдача</b>Данные доступны после оплаты</div></div>
+          <div><%- u.icon('shield-check', 'i-lg') %><div><b>Гарантия <%= l.guarantee_hours >= 72 ? l.guarantee_hours / 24 + ' дн.' : l.guarantee_hours + ' ч' %></b>Срок для проверки товара</div></div>
+          <div><%- u.icon('scale', 'i-lg') %><div><b>Арбитраж</b>Спор решает модератор</div></div>
+        </div>
+      </div>
+    </article>
+
+    <% if (isOwner || (me && me.isStaff)) { %>
+    <section class="card">
+      <div class="card-head"><%- u.icon('settings-2') %><h2>Управление объявлением</h2></div>
+      <div class="card-body vstack">
+        <div class="hstack wrap">
+          <% const act = (a, t, ic, cls, conf) => `<form class="inline" method="post" action="/market/${l.id}/action"${conf ? ` data-confirm="${conf}"` : ''}><input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="action" value="${a}"><button class="btn btn-sm ${cls || 'btn-secondary'}">${u.icon(ic)}${t}</button></form>`; %>
+          <% if (l.status !== 'sold') { %><a class="btn btn-sm btn-secondary" href="/market/<%= l.id %>/edit"><%- u.icon('pencil') %>Редактировать</a><% } %>
+          <% if (l.status === 'active') { %><%- act('bump', 'Поднять', 'arrow-up') %><%- act('close', 'Снять с продажи', 'eye-off') %><% } %>
+          <% if (l.status === 'closed') { %><%- act('open', 'Вернуть в продажу', 'eye') %><% } %>
+          <% if (me.isStaff && l.status !== 'sold') { %><%- act('block', l.status === 'blocked' ? 'Разблокировать' : 'Заблокировать', 'ban', 'btn-danger') %><% } %>
+          <% if (l.status !== 'sold') { %><%- act('delete', 'Удалить', 'trash-2', 'btn-danger', 'Удалить объявление?') %><% } %>
+        </div>
+        <% if (isOwner) { %><div><div class="label mb-16" style="margin-bottom:8px">Данные для покупателя (видите только вы)</div><div class="secret"><%= l.secret %></div></div><% } %>
+      </div>
+    </section>
+    <% } %>
+  </div>
+
+    <section class="card lg-reviews">
+      <div class="card-head"><%- u.icon('star') %><h2>Отзывы о продавце</h2><span class="badge" style="margin-left:auto"><%= rv %></span></div>
+      <div class="list">
+        <% for (const r of reviews) { %>
+        <div class="row-link" style="align-items:flex-start">
+          <%- include('../partials/avatar', { name: r.author, size: 32 }) %>
+          <div style="flex:1;min-width:0">
+            <div class="hstack wrap"><b><%= r.author %></b><span class="badge <%= r.positive ? 'badge-success' : 'badge-danger' %>"><%- u.icon(r.positive ? 'thumbs-up' : 'thumbs-down') %><%= r.positive ? 'Положительный' : 'Отрицательный' %></span><span class="xs t3" style="margin-left:auto"><%= u.timeAgo(r.created_at) %></span></div>
+            <% if (r.text) { %><p class="t2 mt-8"><%= r.text %></p><% } %>
+          </div>
+        </div>
+        <% } %>
+        <% if (!reviews.length) { %><%- include('../partials/empty', { ic: 'message-square-dashed', text: 'Отзывов пока нет' }) %><% } %>
+      </div>
+    </section>
+
+  <aside class="vstack sticky lg-side">
+    <section class="card buy-card">
+      <div class="card-body vstack">
+        <div>
+          <div class="xs t3" style="margin-bottom:6px">Цена</div>
+          <div class="price-big"><%= u.money(l.price) %></div>
+        </div>
+        <% if (myOrder) { %>
+          <a href="/market/orders/<%= myOrder.id %>" class="btn btn-primary btn-lg btn-block"><%- u.icon('receipt') %>Перейти к заказу</a>
+        <% } else if (l.status !== 'active') { %>
+          <button class="btn btn-secondary btn-lg btn-block" disabled>Недоступно для покупки</button>
+        <% } else if (!me) { %>
+          <a href="/login?next=/market/<%= l.id %>" class="btn btn-success btn-lg btn-block"><%- u.icon('log-in') %>Войти и купить</a>
+        <% } else if (isOwner) { %>
+          <button class="btn btn-secondary btn-lg btn-block" disabled>Это ваш товар</button>
+        <% } else if (me.balance < l.price) { %>
+          <a href="/wallet?tab=deposit" class="btn btn-primary btn-lg btn-block"><%- u.icon('plus') %>Пополнить баланс</a>
+          <p class="small t3 center">Не хватает <span class="mono t2"><%= u.money(l.price - me.balance) %></span></p>
+        <% } else { %>
+          <form method="post" action="/market/<%= l.id %>/buy" data-confirm="Купить «<%= l.title %>» за <%= u.money(l.price) %>?">
+            <%- include('../partials/csrf') %>
+            <button class="btn btn-success btn-lg btn-block"><%- u.icon('shopping-cart') %>Купить сейчас</button>
+          </form>
+          <p class="small t3 center">На балансе <span class="mono t2"><%= u.money(me.balance) %></span></p>
+        <% } %>
+        <% if (me && !isOwner) { %><form method="post" action="/market/<%= l.id %>/favorite"><%- include('../partials/csrf') %><button class="btn btn-ghost btn-block fav<%= faved ? ' on' : '' %>" data-toggle="favorite" data-on="В избранном" data-off="В избранное" aria-pressed="<%= !!faved %>"><%- u.icon('heart') %><span><%= faved ? 'В избранном' : 'В избранное' %></span></button></form><% } %>
+        <div class="escrow-box"><%- u.icon('shield-check') %><div><b>Защита покупателя</b><p>У вас есть <%= l.guarantee_hours %> ч на проверку. Если с товаром проблема, откройте спор до подтверждения покупки или истечения гарантии.</p></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-body">
+        <div class="hstack gap-12">
+          <%- include('../partials/avatar', { name: l.seller, size: 40 }) %>
+          <div class="truncate" style="flex:1">
+            <%- include('../partials/user', { name: l.seller, banned: l.seller_banned }) %>
+            <div class="xs t3 hstack gap-4"><% if (Date.now() / 1000 - l.seller_seen < 900) { %><span class="online"></span>онлайн<% } else { %>был(а) <%= u.timeAgo(l.seller_seen) %><% } %></div>
+          </div>
+          <% if (rating) { %><span class="badge badge-warning"><%- u.icon('star') %><%= rating %></span><% } %>
+        </div>
+        <div class="seller-stats">
+          <div><b><%= stats.sales %></b><span><%= u.plural(stats.sales,'продажа','продажи','продаж') %></span></div>
+          <div><b class="pos"><%= stats.pos %></b><span>положит. оценок</span></div>
+          <div><b><%= new Date(l.seller_since * 1000).getFullYear() %></b><span>год регистрации</span></div>
+        </div>
+        <div class="hstack mt-16">
+          <% if (me && !isOwner) { %><a class="btn btn-secondary btn-sm" style="flex:1" href="/messages/to/<%= encodeURIComponent(l.seller) %>"><%- u.icon('mail') %>Написать</a><% } %>
+          <a class="btn btn-secondary btn-sm" style="flex:1" href="/market?seller=<%= encodeURIComponent(l.seller) %>"><%- u.icon('store') %>Все товары</a>
+        </div>
+      </div>
+      <% if (other.length) { %>
+      <div class="list" style="border-top:1px solid var(--border)">
+        <% for (const o of other) { %><a class="row-link" href="/market/<%= o.id %>" style="padding:12px 20px"><span class="truncate small" style="flex:1"><%= o.title %></span><span class="mono small"><%= u.money(o.price) %></span></a><% } %>
+      </div>
+      <% } %>
+    </section>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

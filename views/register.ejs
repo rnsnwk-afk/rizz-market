@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<div class="auth card">
+  <% if (!open) { %>
+    <%- include('partials/empty', { ic: 'lock', text: 'Регистрация временно закрыта' }) %>
+  <% } else { %>
+  <form class="card-body" method="post" action="/register">
+    <%- include('partials/logo') %>
+    <h1>Регистрация в <%= siteName %></h1>
+    <%- include('partials/csrf') %>
+    <div class="field"><label for="r-user">Логин</label><input type="text" id="r-user" name="username" value="<%= form.username || '' %>" required minlength="3" maxlength="24" autocomplete="username"><span class="hint">От 3 до 24 букв, цифр, дефисов и подчёркиваний</span></div>
+    <div class="field"><label for="r-email">Электронная почта</label><input type="email" id="r-email" name="email" value="<%= form.email || '' %>" required autocomplete="email"></div>
+    <div class="row-2">
+      <div class="field"><label for="r-p1">Пароль</label><input type="password" id="r-p1" name="password" required minlength="8" autocomplete="new-password" placeholder="От 8 символов"></div>
+      <div class="field"><label for="r-p2">Повторите пароль</label><input type="password" id="r-p2" name="password2" required minlength="8" autocomplete="new-password"></div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block">Создать аккаунт</button>
+    <p class="xs t3 center mt-16">Регистрируясь, вы принимаете <a class="link" href="/rules">правила площадки</a></p>
+    <p class="center t2 mt-16">Уже есть аккаунт? <a class="link" href="/login">Войти</a></p>
+  </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

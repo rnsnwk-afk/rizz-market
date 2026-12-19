@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<nav class="crumbs"><a href="/">Форум</a><%- u.icon('chevron-right') %><span><%= forum.cat_title %></span></nav>
+<section class="fhero">
+  <div class="fh-text">
+    <h1 class="fh-title"><%= forum.title %></h1>
+    <% if (forum.description) { %><p class="fh-desc"><%= forum.description %></p><% } %>
+    <div class="fh-pulse">
+      <span><b><%= u.num(forum.thread_count) %></b> <%= u.plural(forum.thread_count, 'тема', 'темы', 'тем') %></span>
+      <span><b><%= u.num(forum.post_count) %></b> <%= u.plural(forum.post_count, 'сообщение', 'сообщения', 'сообщений') %></span>
+      <% if (forum.staff_only) { %><span><%- u.icon('lock', 'i-sm') %> темы создаёт администрация</span><% } %>
+    </div>
+  </div>
+  <% if (me && (!forum.staff_only || me.isStaff)) { %><a href="/forums/<%= forum.id %>/new" class="btn btn-primary btn-lg"><%- u.icon('plus') %>Создать тему</a><% } %>
+</section>
+<%- include('../partials/pins', { pins }) %>
+<div class="feed-list">
+  <% for (const t of threads) { %><%- include('../partials/thread-item', { t, showBoard: false }) %><% } %>
+  <% if (!threads.length && !pins.length) { %><%- include('../partials/empty', { ic: 'message-square-dashed', text: 'Здесь пока нет тем', sub: 'Создайте первую' }) %><% } %>
+</div>
+<%- include('../partials/pager', { pg }) %>
+<%- include('../partials/footer') %>

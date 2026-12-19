@@ -1,0 +1,18 @@
+<aside class="sticky admin-nav">
+  <div class="side-title">Администрирование</div>
+  <button type="button" hidden class="btn btn-secondary admin-toggle" aria-expanded="false" aria-controls="admin-links">
+    <%- u.icon('layout-dashboard') %>Меню админки<%- u.icon('chevron-down') %>
+  </button>
+  <nav class="side-nav" id="admin-links" aria-label="Администрирование">
+    <a href="/admin" class="<%= path === '/admin' ? 'active' : '' %>"><%- u.icon('layout-dashboard') %>Обзор</a>
+    <a href="/admin/users" class="<%= path.startsWith('/admin/users') ? 'active' : '' %>"><%- u.icon('users') %>Пользователи</a>
+    <a href="/admin/disputes" class="<%= path.startsWith('/admin/disputes') ? 'active' : '' %>"><%- u.icon('scale') %>Споры</a>
+    <% if (me.isAdmin) { %>
+    <a href="/admin/withdrawals" class="<%= path.startsWith('/admin/withdrawals') ? 'active' : '' %>"><%- u.icon('banknote') %>Выводы</a>
+    <div class="side-title">Контент</div>
+    <a href="/admin/forums" class="<%= path.startsWith('/admin/forums') ? 'active' : '' %>"><%- u.icon('messages-square') %>Структура форума</a>
+    <a href="/admin/market" class="<%= path.startsWith('/admin/market') ? 'active' : '' %>"><%- u.icon('store') %>Категории маркета</a>
+    <a href="/admin/settings" class="<%= path.startsWith('/admin/settings') ? 'active' : '' %>"><%- u.icon('settings') %>Настройки</a>
+    <% } %>
+  </nav>
+</aside>

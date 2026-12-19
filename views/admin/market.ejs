@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<div class="grid-side">
+  <%- include('_nav') %>
+  <div class="vstack">
+    <div class="page-head" style="margin-bottom:0"><div><h1>Категории маркета</h1><p class="sub">Нажмите на иконку, чтобы выбрать другую из коллекции Rizz.</p></div></div>
+    <datalist id="sections"><option>Игры</option><option>Соцсети</option><option>Подписки и ключи</option><option>Другое</option></datalist>
+    <section class="card"><div class="list">
+      <% for (const c of cats) { %>
+      <form class="card-body hstack wrap" method="post" style="gap:8px">
+        <%- include('../partials/csrf') %><input type="hidden" name="id" value="<%= c.id %>">
+        <span class="tile-icon sm" style="--c:<%= u.catColor(c.slug) %>"><%- u.icon(c.icon) %></span>
+        <input type="text" name="icon" value="<%= c.icon || '' %>" style="width:150px" class="mono" aria-label="Иконка">
+        <input type="text" name="title" value="<%= c.title %>" style="flex:1;min-width:140px" aria-label="Название">
+        <input type="text" name="slug" value="<%= c.slug %>" style="width:130px" class="mono" aria-label="Slug">
+        <input type="text" name="section" value="<%= c.section %>" style="width:170px" list="sections" aria-label="Раздел">
+        <input type="number" name="position" value="<%= c.position %>" style="width:72px" aria-label="Порядок">
+        <span class="xs t3 mono"><%= c.cnt %> шт.</span>
+        <button class="btn btn-secondary btn-sm" name="action" value="edit">Сохранить</button>
+        <button class="btn btn-danger btn-sm btn-icon" name="action" value="del" data-confirm="Удалить категорию?" aria-label="Удалить"><%- u.icon('trash-2') %></button>
+      </form>
+      <% } %>
+      <form class="card-body hstack wrap" method="post" style="gap:8px">
+        <%- include('../partials/csrf') %>
+        <input type="text" name="icon" aria-label="Иконка" placeholder="si:epicgames" style="width:150px" class="mono">
+        <input type="text" name="title" aria-label="Название" placeholder="Название" required style="flex:1">
+        <input type="text" name="slug" aria-label="Адрес категории" placeholder="slug" required style="width:130px" class="mono">
+        <input type="text" name="section" aria-label="Раздел" placeholder="Раздел" style="width:170px" list="sections">
+        <input type="number" name="position" aria-label="Порядок" value="<%= cats.length + 1 %>" style="width:72px">
+        <button class="btn btn-primary btn-sm" name="action" value="add"><%- u.icon('plus') %>Добавить</button>
+      </form>
+    </div></section>
+    <section class="card">
+      <div class="card-head"><%- u.icon('ban') %><h2>Заблокированные объявления</h2></div>
+      <div class="list">
+        <% for (const l of blocked) { %><a class="row-link" href="/market/<%= l.id %>"><span class="truncate" style="flex:1"><%= l.title %></span><span class="xs t3"><%= l.username %></span><span class="mono small"><%= u.money(l.price) %></span></a><% } %>
+        <% if (!blocked.length) { %><%- include('../partials/empty', { ic: 'circle-check', text: 'Нет заблокированных' }) %><% } %>
+      </div>
+    </section>
+  </div>
+</div>
+<%- include('_icons') %>
+<%- include('../partials/footer') %>

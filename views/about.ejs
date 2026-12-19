@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<div class="doc">
+  <header class="doc-head">
+    <h1>О проекте</h1>
+    <p><%= siteName %> — форум и маркет цифровых товаров: аккаунты, ключи, подписки и услуги. Общаемся на форуме, торгуем через гарант.</p>
+  </header>
+
+  <dl class="doc-stats">
+    <div><dt>Участников</dt><dd><%= u.num(stats.users) %></dd></div>
+    <div><dt>Тем</dt><dd><%= u.num(stats.threads) %></dd></div>
+    <div><dt>Сообщений</dt><dd><%= u.num(stats.posts) %></dd></div>
+    <div><dt>Сделок через гарант</dt><dd><%= u.num(stats.deals) %></dd></div>
+  </dl>
+
+  <section class="doc-sec">
+    <h2>Как работает гарант</h2>
+    <ol class="doc-steps">
+      <li><b>Покупатель оплачивает товар с баланса.</b> Деньги не уходят продавцу сразу, а замораживаются площадкой.</li>
+      <li><b>Продавец передаёт товар.</b> Данные появляются в заказе, переписка по сделке хранится там же.</li>
+      <li><b>Покупатель проверяет и подтверждает.</b> Если что-то не так — открывает спор, и решение принимает модератор.</li>
+      <li><b>Без спора сделка закрывается сама</b> по окончании срока гарантии, и продавец получает деньги за вычетом комиссии <%= commission %>%.</li>
+    </ol>
+  </section>
+
+  <section class="doc-sec" id="team">
+    <h2>Команда</h2>
+    <p class="t2">По вопросам сделок, жалобам и предложениям пишите администрации в личные сообщения.</p>
+    <div class="doc-team">
+      <% for (const m of team) { %>
+        <div class="doc-member">
+          <%- include('partials/avatar', { name: m.username, size: 40 }) %>
+          <span class="doc-who"><span class="doc-name"><%- include('partials/user', { name: m.username }) %></span><small><%= m.title || (m.role === 'admin' ? 'Администратор' : 'Модератор') %></small></span>
+          <% if (!me || me.username !== m.username) { %><a class="btn btn-secondary btn-sm" href="/messages/to/<%= encodeURIComponent(m.username) %>"><%- u.icon('mail') %>Написать</a><% } %>
+        </div>
+      <% } %>
+    </div>
+    <% if (contact) { %><p class="doc-mail">Почта для жалоб: <a class="link" href="mailto:<%= contact %>"><%= contact %></a></p><% } %>
+  </section>
+
+  <section class="doc-sec">
+    <h2>Полезное</h2>
+    <p class="doc-links"><a class="link" href="/rules">Правила площадки</a><a class="link" href="/?tab=boards">Разделы форума</a><a class="link" href="/giveaways">Розыгрыши</a><a class="link" href="/members">Участники</a></p>
+  </section>
+</div>
+<%- include('partials/footer') %>

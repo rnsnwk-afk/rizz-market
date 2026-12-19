@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="page-head"><div><h1>Уведомления</h1></div></div>
+<section class="card" style="max-width:760px">
+  <div class="list">
+  <% const NI = (t) => /спор/i.test(t) ? ['scale', '#EF4444'] : /куплен|продаж|зачисл|вывод|перев|баланс|возвра/i.test(t) ? ['wallet', '#22C55E'] : /оценил/i.test(t) ? ['heart', '#EC4899'] : /отзыв/i.test(t) ? ['star', '#F59E0B'] : ['message-circle', '#7C5CFF']; %>
+  <% for (const n of items) { const [ic, col] = NI(n.text); %>
+    <a class="row-link <%= n.is_read ? '' : 'notif-new' %>" href="<%= n.link || '#' %>">
+      <span class="tile-icon sm" style="--c:<%= col %>"><%- u.icon(ic) %></span>
+      <span style="flex:1;min-width:0"><%= n.text %></span>
+      <span class="xs t3 nowrap"><%= u.timeAgo(n.created_at) %></span>
+      <% if (!n.is_read) { %><span class="unread-dot"></span><% } %>
+    </a>
+  <% } %>
+  <% if (!items.length) { %><%- include('../partials/empty', { ic: 'bell-off', text: 'Уведомлений нет', sub: 'Здесь появятся ответы, покупки и сообщения' }) %><% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

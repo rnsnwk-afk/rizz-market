@@ -1,0 +1,6 @@
+<div class="lgrid">
+  <div class="offers-head" aria-hidden="true">
+    <span>Предложение</span><span>Продавец</span><span>Гарантия</span><span>Цена</span>
+  </div>
+  <% for (const l of listings) { %><%- include('lcard', { l }) %><% } %>
+</div>

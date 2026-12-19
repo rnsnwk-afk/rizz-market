@@ -1,0 +1,130 @@
+<%- include('../partials/header') %>
+<% const isBuyer = me.id === o.buyer_id, isSeller = me.id === o.seller_id;
+   const ST = { paid: ['badge-warning', 'Идёт гарантийный срок'], disputed: ['badge-danger', 'Открыт спор'], completed: ['badge-success', 'Сделка завершена'], refunded: ['badge-info', 'Деньги возвращены'] };
+   const stepDone = { paid: 2, disputed: 2, completed: 3, refunded: 3 }[o.status]; %>
+<nav class="crumbs"><a href="/market/my?tab=<%= isSeller ? 'sales' : 'purchases' %>">Мои сделки</a><%- u.icon('chevron-right') %><span>Заказ #<%= o.id %></span></nav>
+<div class="page-head">
+  <div><div class="hstack wrap"><h1>Заказ #<%= o.id %></h1><span class="badge <%= ST[o.status][0] %>"><span class="dot"></span><%= ST[o.status][1] %></span></div>
+  <p class="sub"><a class="link" href="/market/<%= o.listing_id %>"><%= o.title %></a></p></div>
+</div>
+<div class="grid-main">
+  <div class="vstack">
+    <section class="card">
+      <div class="card-head"><%- u.icon('key-round') %><h2>Товар</h2><% if (isBuyer || me.isStaff) { %><button class="btn btn-secondary btn-sm" style="margin-left:auto" data-copy="#secret"><%- u.icon('copy','copy-icon') %><%- u.icon('check','done-icon') %><span aria-live="polite">Скопировать</span></button><% } %></div>
+      <div class="card-body">
+        <% if (isBuyer || me.isStaff) { %>
+          <div class="secret" id="secret"><%= o.secret %></div>
+          <% if (isBuyer && o.status === 'paid') { %><p class="small t3 mt-16 hstack"><%- u.icon('info', 'i-sm') %>Сразу смените пароль и проверьте товар до окончания гарантии.</p><% } %>
+        <% } else { %>
+          <p class="t2 hstack"><%- u.icon('circle-check') %>Данные переданы покупателю автоматически.</p>
+        <% } %>
+      </div>
+    </section>
+
+    <% if (dispute) { %>
+    <section class="card" style="<%= dispute.status === 'open' ? 'border-color:rgba(239,68,68,.4)' : '' %>">
+      <div class="card-head"><%- u.icon('scale') %><h2>Арбитраж</h2><span class="badge <%= dispute.status === 'open' ? 'badge-danger' : '' %>" style="margin-left:auto"><%= dispute.status === 'open' ? 'Открыт' : 'Закрыт' %></span></div>
+      <div class="card-body vstack">
+        <div><div class="label">Претензия покупателя · <span class="t3"><%= u.dateFmt(dispute.created_at) %></span></div><p class="mt-8"><%= dispute.reason %></p></div>
+        <% if (dispute.status === 'resolved') { %>
+          <div class="alert <%= dispute.decision === 'refund' ? 'alert-info' : 'alert-success' %>" style="margin:0"><%- u.icon('gavel') %><div><b><%= dispute.decision === 'refund' ? 'Деньги возвращены покупателю' : 'Деньги переданы продавцу' %></b><%= dispute.resolver ? ' · ' + dispute.resolver : '' %><% if (dispute.note) { %><div class="mt-8"><%= dispute.note %></div><% } %></div></div>
+        <% } %>
+        <% if (dispute.status === 'open' && me.isStaff) { %>
+          <form method="post" action="/admin/orders/<%= o.id %>/resolve">
+            <%- include('../partials/csrf') %>
+            <div class="field"><label for="mod-note">Решение модератора</label><input id="mod-note" type="text" name="note" maxlength="1000" placeholder="Комментарий для сторон"></div>
+            <div class="hstack wrap">
+              <button class="btn btn-primary" name="decision" value="refund" data-confirm="Вернуть деньги покупателю?"><%- u.icon('undo-2') %>Вернуть покупателю</button>
+              <button class="btn btn-secondary" name="decision" value="release" data-confirm="Отдать деньги продавцу?"><%- u.icon('banknote') %>Отдать продавцу</button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    </section>
+    <% } %>
+
+    <section class="card">
+      <div class="card-head"><%- u.icon('messages-square') %><h2>Чат сделки</h2><span class="xs t3" style="margin-left:auto">видят стороны и модераторы</span></div>
+      <div class="chat">
+        <% for (const m of messages) { const party = m.user_id === o.seller_id ? 'продавец' : m.user_id === o.buyer_id ? 'покупатель' : 'модератор'; %>
+          <div class="msg <%= m.user_id === me.id ? 'mine' : '' %> <%= party === 'модератор' ? 'staff' : '' %>">
+            <div class="mh"><b><%= m.username %></b> · <%= party %> · <%= u.timeAgo(m.created_at) %></div>
+            <div class="bubble"><%= m.body %></div>
+          </div>
+        <% } %>
+        <% if (!messages.length) { %><%- include('../partials/empty', { ic: 'message-circle', text: 'Сообщений пока нет', sub: 'Задайте вопрос по заказу' }) %><% } %>
+      </div>
+      <form class="composer" method="post" action="/market/orders/<%= o.id %>/message">
+        <%- include('../partials/csrf') %>
+        <input type="text" name="body" required maxlength="3000" placeholder="Написать сообщение…" aria-label="Сообщение">
+        <button class="btn btn-primary btn-icon" aria-label="Отправить"><%- u.icon('send') %></button>
+      </form>
+    </section>
+  </div>
+
+  <aside class="vstack sticky">
+    <section class="card">
+      <div class="card-body vstack">
+        <div><div class="xs t3" style="margin-bottom:6px">Сумма заказа</div><div class="price-big"><%= u.money(o.price) %></div></div>
+        <dl class="kv">
+          <% if (isSeller || me.isStaff) { %><dt>Комиссия</dt><dd class="mono"><%= u.money(o.commission) %></dd><dt>К зачислению</dt><dd class="mono pos"><%= u.money(o.price - o.commission) %></dd><% } %>
+          <dt>Покупатель</dt><dd><%- include('../partials/user', { name: o.buyer }) %></dd>
+          <dt>Продавец</dt><dd><%- include('../partials/user', { name: o.seller }) %></dd>
+          <dt>Создан</dt><dd><%= u.dateFmt(o.created_at) %></dd>
+          <% if (o.status === 'paid') { %><dt>Гарантия</dt><dd class="hstack" style="justify-content:flex-end"><%- u.icon('clock', 'i-sm') %><%= u.timeLeft(o.guarantee_until) %></dd><% } %>
+          <% if (o.closed_at) { %><dt>Закрыт</dt><dd><%= u.dateFmt(o.closed_at) %></dd><% } %>
+        </dl>
+      </div>
+
+      <% if (isBuyer && o.status === 'paid') { %>
+      <div class="card-foot vstack" style="gap:10px">
+        <form method="post" action="/market/orders/<%= o.id %>/confirm" data-confirm="Подтвердить, что товар получен и работает? Деньги сразу уйдут продавцу.">
+          <%- include('../partials/csrf') %>
+          <button class="btn btn-success btn-lg btn-block"><%- u.icon('circle-check') %>Всё работает</button>
+        </form>
+        <details>
+          <summary class="btn btn-ghost btn-block" style="color:var(--danger-text)"><%- u.icon('flag') %>Проблема с товаром</summary>
+          <form method="post" action="/market/orders/<%= o.id %>/dispute" class="mt-16">
+            <%- include('../partials/csrf') %>
+            <textarea name="reason" required minlength="10" maxlength="3000" placeholder="Опишите, что не так: что пробовали, какая ошибка" style="min-height:100px"></textarea>
+            <button class="btn btn-danger btn-block mt-8"><%- u.icon('scale') %>Открыть спор</button>
+          </form>
+        </details>
+        <p class="xs t3 center">Без действий сделка закроется автоматически через <%= u.timeLeft(o.guarantee_until) %></p>
+      </div>
+      <% } %>
+
+      <% if (isSeller && (o.status === 'paid' || o.status === 'disputed')) { %>
+      <div class="card-foot">
+        <form method="post" action="/market/orders/<%= o.id %>/refund" data-confirm="Вернуть покупателю <%= u.money(o.price) %>?">
+          <%- include('../partials/csrf') %>
+          <button class="btn btn-secondary btn-block"><%- u.icon('undo-2') %>Оформить возврат</button>
+        </form>
+      </div>
+      <% } %>
+    </section>
+
+    <% if (isBuyer && o.status === 'completed') { %>
+    <section class="card">
+      <div class="card-head"><%- u.icon('star') %><h2>Отзыв о продавце</h2></div>
+      <div class="card-body">
+      <% if (review) { %>
+        <span class="badge <%= review.positive ? 'badge-success' : 'badge-danger' %>"><%- u.icon(review.positive ? 'thumbs-up' : 'thumbs-down') %><%= review.positive ? 'Положительный' : 'Отрицательный' %></span>
+        <% if (review.text) { %><p class="mt-8 t2"><%= review.text %></p><% } %>
+      <% } else { %>
+        <form method="post" action="/market/orders/<%= o.id %>/review">
+          <%- include('../partials/csrf') %>
+          <div class="option-cards mb-16" style="grid-template-columns:1fr 1fr">
+            <label><input type="radio" name="positive" value="1" checked><%- u.icon('thumbs-up', 'i-lg') %><span>Рекомендую</span></label>
+            <label><input type="radio" name="positive" value="0"><%- u.icon('thumbs-down', 'i-lg') %><span>Не рекомендую</span></label>
+          </div>
+          <textarea name="text" maxlength="1000" placeholder="Пара слов о сделке (необязательно)" style="min-height:80px"></textarea>
+          <button class="btn btn-primary btn-block mt-8">Оставить отзыв</button>
+        </form>
+      <% } %>
+      </div>
+    </section>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

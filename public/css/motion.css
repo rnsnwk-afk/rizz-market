@@ -1,0 +1,110 @@
+/* Movement marks a change of location, state or focus. */
+@keyframes fade-away { to { opacity: 0; } }
+@keyframes fade-page { from { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+@keyframes leave { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes confirm { from { transform: scale(.8); opacity: .55; } }
+@keyframes blink { 0%, 100% { transform: scaleY(1); } 45%, 55% { transform: scaleY(.12); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.drawer { touch-action: pan-y pinch-zoom; }
+.burger span, .drawer-x span { transition: opacity 120ms, transform 200ms var(--ease); }
+.drawer-backdrop, .search-backdrop { transition: opacity 180ms; }
+.drawer { transition: transform var(--feedback), opacity var(--feedback), visibility 0s 160ms; }
+.menu-open .drawer { transition: transform 220ms var(--ease), opacity var(--feedback), visibility 0s; }
+.drawer.dismissing { transition: transform 200ms var(--ease), visibility 0s 200ms, opacity 200ms; }
+.drawer.swiping, .drawer-backdrop.swiping { transition: none; }
+:is(.drawer-shortcuts a,.drawer-nav a,.drawer-foot button,.tag-card,.pin-row,.topic-row,.market-picks a,.trending a,.activity a,.forum-tile,.gw-promo) {
+  transition: color var(--feedback), border-color var(--feedback), background-color var(--feedback);
+}
+:is(.pins,.activity) .pin-chevron, .gw-cta .i, .rail-heading .i { transition: transform 180ms var(--ease); }
+:is(.tabs,.segmented).tracked { position: relative; }
+.tracked a.active::after { display: none; }
+.tab-glider {
+  pointer-events: none; position: absolute; left: 0; bottom: 0; height: 2px; width: 1px;
+  transform-origin: left center; background: var(--brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .search-open .search { animation: arrive 180ms var(--ease); }
+  :is(.btn,.icon-btn,.burger,.account-btn,.drawer-x,.chips a):not(:disabled):active { transform: scale(.975); transition-duration: 80ms; }
+  .like.on .i, [data-toggle].on .i { animation: confirm 180ms var(--ease); }
+  :is(.pins,.activity,.spoiler)[open] > :not(summary) { animation: arrive 180ms var(--ease); }
+  .pn-home:hover .logo-eyes { animation: blink 240ms var(--ease); }
+  .gw-promo:hover .gw-cta .i, .rail-heading a:hover .i { transform: translateX(3px); }
+  .icon-library[open] { animation: arrive 200ms var(--ease); }
+}
+
+/* Server feedback */
+.toasts {
+  position: fixed; z-index: 120; top: calc(var(--header-h) + 12px + env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%); width: min(440px, calc(100vw - 24px)); display: grid; gap: 8px; pointer-events: none;
+}
+.toasts .alert { margin: 0; pointer-events: auto; background: var(--surface); box-shadow: var(--shadow-lg); border-color: var(--border-strong); color: var(--text); align-items: center; animation: arrive 200ms var(--ease) both; border-radius: 12px; padding: 12px 12px 12px 16px; }
+.toasts .alert .i { color: var(--brand); }
+.toasts .alert-error .i { color: var(--danger-text); }
+.toasts .alert.out { animation: leave 160ms var(--ease) both; }
+.toasts button { background: none; flex: none; margin-left: auto; border: 0; border-radius: 6px; cursor: pointer; font: 400 22px/1 var(--font); width: 32px; height: 32px; color: var(--text-2); }
+.toasts button:hover { background: var(--surface-2); }
+form[aria-busy] button { opacity: .75; cursor: progress; }
+/* loading → success on submit */
+.btn.is-loading { pointer-events: none; color: transparent !important; position: relative; }
+.btn.is-loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  border: 2px solid currentColor; border-color: var(--on-brand) transparent var(--on-brand) transparent; animation: spin .7s linear infinite; }
+.btn-secondary.is-loading::after, .btn-ghost.is-loading::after, .btn-danger.is-loading::after { border-color: var(--text) transparent var(--text) transparent; }
+
+[data-copy] .done-icon, [data-copy].copied .copy-icon { display: none; }
+[data-copy].copied .done-icon { display: inline-block; }
+[data-copy].copied .done-icon path { stroke-dasharray: 28; animation: draw-check 180ms var(--ease) both; }
+@keyframes draw-check { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+[data-countdown] { font-variant-numeric: tabular-nums; }
+.clock-digit { display: inline-block; overflow: clip; vertical-align: bottom; position: relative; }
+.clock-digit > span { display: block; }
+.clock-digit > span + span { position: absolute; inset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .clock-digit > span:first-child { animation: roll-in 220ms var(--ease); }
+  .clock-digit > span + span { animation: roll-out 220ms var(--ease) forwards; }
+  @keyframes roll-in { from { transform: translateY(-100%); } }
+  @keyframes roll-out { to { transform: translateY(100%); } }
+}
+
+/* Local icon selector in the forum and market editors */
+.icon-preview { background: var(--surface-2); color: var(--brand-text); }
+.icon-library {
+  margin: auto; width: min(512px, 95vw); max-height: 84dvh; background: var(--surface);
+  color: var(--text); padding: 16px; border: 1px solid var(--border); border-radius: 16px;
+}
+.icon-library[open] { display: flex; flex-direction: column; gap: 12px; }
+.icon-library::backdrop { background: rgb(3 8 15 / .55); }
+.library-head { display: flex; align-items: center; justify-content: space-between; }
+.library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px,1fr)); gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+.library-grid button { background: var(--surface-2); color: var(--text-2); border: none; border-radius: 8px; height: 44px; cursor: pointer; }
+.library-grid .i, .icon-preview .i { width: 24px; height: 24px; }
+.library-grid button:hover, .library-grid [aria-pressed="true"] { color: var(--brand-text); background: var(--brand-soft); }
+.icon-library > :not(.library-grid) { flex-shrink: 0; }
+
+/* Keep the header in place while an offer or topic opens. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .header { view-transition-name: site-header; }
+  .pn-links a.active::after { view-transition-name: nav-line; }
+  ::view-transition-group(*) { animation-duration: 200ms; animation-timing-function: var(--ease); }
+  ::view-transition-group(nav-line) { animation-duration: 240ms; }
+  ::view-transition-old(root) { animation: fade-away 140ms var(--ease) both; }
+  ::view-transition-new(root) { animation: fade-page 180ms var(--ease) both; }
+  ::view-transition-group(selected-card) {
+    animation-duration: 300ms;
+    animation-timing-function: var(--ease);
+    z-index: 1;
+  }
+  ::view-transition-image-pair(selected-card) { isolation: isolate; overflow: clip; border-radius: var(--r-lg); background: var(--surface); }
+  ::view-transition-old(selected-card), ::view-transition-new(selected-card) {
+    height: 100%; object-fit: cover; object-position: left top; mix-blend-mode: normal;
+  }
+  ::view-transition-old(selected-card) { animation: fade-away 165ms 30ms var(--ease) both; }
+  ::view-transition-new(selected-card) { animation: fade-page 200ms 65ms var(--ease) both; }
+  ::view-transition-group(site-header) { z-index: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}

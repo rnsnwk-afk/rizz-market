@@ -1,0 +1,91 @@
+<%- include('partials/header') %>
+<div class="page-head"><div><h1>Кошелёк</h1></div></div>
+<div class="stats">
+  <div class="stat feature"><div class="label"><%- u.icon('wallet') %>Доступно</div><div class="value"><%= u.money(me.balance) %></div><div class="delta">можно тратить и выводить</div></div>
+  <div class="stat"><div class="label"><%- u.icon('lock') %>На удержании</div><div class="value"><%= u.money(me.hold) %></div><div class="delta">продажи на гарантии</div></div>
+  <div class="stat"><div class="label"><%- u.icon('clock') %>К выводу</div><div class="value"><%= u.money(pending) %></div><div class="delta">заявки в обработке</div></div>
+</div>
+<nav class="tabs account-tabs" aria-label="Кошелёк">
+  <a href="?tab=history" class="<%= tab === 'history' ? 'active' : '' %>"><%- u.icon('history') %>История</a>
+  <a href="?tab=deposit" class="<%= tab === 'deposit' ? 'active' : '' %>"><%- u.icon('plus') %>Пополнить</a>
+  <a href="?tab=transfer" class="<%= tab === 'transfer' ? 'active' : '' %>"><%- u.icon('arrow-left-right') %>Перевод</a>
+  <a href="?tab=withdraw" class="<%= tab === 'withdraw' ? 'active' : '' %>"><%- u.icon('banknote') %>Вывод</a>
+</nav>
+
+<% if (tab === 'deposit') { %>
+<section class="card" style="max-width:520px">
+  <% if (testPayments) { %>
+  <form class="card-body" method="post" action="/wallet/deposit">
+    <%- include('partials/csrf') %>
+    <div class="alert alert-info"><%- u.icon('flask-conical') %><div>В тестовом режиме баланс пополняется сразу, без реальной оплаты.</div></div>
+    <div class="field"><label for="d-amount">Сумма</label><div class="input-suffix"><input type="text" id="d-amount" name="amount" required inputmode="decimal" placeholder="1000" class="mono"><span>₽</span></div></div>
+    <div class="hstack mb-24"><% for (const v of [500, 1000, 5000, 10000]) { %><button type="button" class="btn btn-secondary btn-sm" data-fill="<%= v %>"><%= u.num(v) %> ₽</button><% } %></div>
+    <button class="btn btn-primary btn-lg btn-block">Пополнить</button>
+  </form>
+  <% } else { %><%- include('partials/empty', { ic: 'credit-card', text: 'Пополнение недоступно', sub: 'Платёжная система не подключена' }) %><% } %>
+</section>
+
+<% } else if (tab === 'transfer') { %>
+<section class="card" style="max-width:520px">
+  <form class="card-body" method="post" action="/wallet/transfer" data-confirm="Перевод нельзя отменить. Продолжить?">
+    <%- include('partials/csrf') %>
+    <div class="field"><label for="t-to">Получатель</label><div class="input-icon"><%- u.icon('at-sign') %><input type="text" id="t-to" name="to" required value="<%= query.to || '' %>" placeholder="логин"></div></div>
+    <div class="field"><label for="t-amount">Сумма</label><div class="input-suffix"><input type="text" id="t-amount" name="amount" required inputmode="decimal" class="mono"><span>₽</span></div></div>
+    <div class="field"><label for="t-comment">Комментарий</label><input type="text" id="t-comment" name="comment" maxlength="200" placeholder="Необязательно"></div>
+    <div class="alert alert-warning"><%- u.icon('triangle-alert') %><div>Прямой перевод не защищён гарантом. Для покупок используйте маркет.</div></div>
+    <button class="btn btn-primary btn-lg btn-block">Перевести</button>
+  </form>
+</section>
+
+<% } else if (tab === 'withdraw') { %>
+<div class="grid-main">
+  <section class="card">
+    <div class="card-head"><%- u.icon('list') %><h2>Мои заявки</h2></div>
+    <% if (!withdrawals.length) { %><%- include('partials/empty', { ic: 'banknote', text: 'Заявок нет' }) %><% } else { %>
+    <div class="table-wrap"><table class="table ledger withdrawals">
+      <thead><tr><th>Способ</th><th>Статус</th><th>Дата</th><th class="num">Сумма</th></tr></thead>
+      <tbody><% for (const w of withdrawals) { %>
+      <tr><td><%= METHODS[w.method] %></td>
+        <td><span class="badge <%= { pending: 'badge-warning', done: 'badge-success', rejected: 'badge-danger' }[w.status] %>"><span class="dot"></span><%= { pending: 'В обработке', done: 'Выполнено', rejected: 'Отклонено' }[w.status] %></span></td>
+        <td class="small t2 nowrap"><%= u.dateFmt(w.created_at) %></td><td class="num"><%= u.money(w.amount) %></td></tr>
+      <% } %></tbody>
+    </table></div>
+    <% } %>
+  </section>
+  <section class="card">
+    <div class="card-head"><%- u.icon('banknote') %><h2>Новая заявка</h2></div>
+    <form class="card-body" method="post" action="/wallet/withdraw">
+      <%- include('partials/csrf') %>
+      <div class="field"><label for="w-amount">Сумма</label><div class="input-suffix"><input type="text" id="w-amount" name="amount" required inputmode="decimal" class="mono"><span>₽</span></div><span class="hint">Минимум <%= u.money(minWithdraw) %></span></div>
+      <div class="field"><label for="w-method">Способ</label><select id="w-method" name="method"><% for (const [k, v] of Object.entries(METHODS)) { %><option value="<%= k %>"><%= v %></option><% } %></select></div>
+      <div class="field"><label for="w-details">Реквизиты</label><input type="text" id="w-details" name="details" required maxlength="200" placeholder="Карта, телефон или адрес кошелька"></div>
+      <button class="btn btn-primary btn-block">Создать заявку</button>
+    </form>
+  </section>
+</div>
+
+<% } else { %>
+<section class="card">
+  <% if (!txs.length) { %><%- include('partials/empty', { ic: 'receipt', text: 'Операций пока нет' }) %><% } else { %>
+  <div class="table-wrap"><table class="table ledger transactions">
+    <thead><tr><th>Операция</th><th>Дата</th><th class="num">Сумма</th></tr></thead>
+    <tbody>
+    <% const TI = {
+      deposit:'arrow-down-left', purchase:'shopping-cart', sale:'banknote', refund:'undo-2',
+      transfer_in:'arrow-down-left', transfer_out:'arrow-up-right', withdraw:'arrow-up-right',
+      withdraw_cancel:'undo-2', admin:'shield', giveaway:'gift', giveaway_win:'party-popper', giveaway_refund:'undo-2'
+    }; %>
+    <% for (const t of txs) { %>
+    <tr>
+      <td><div class="hstack gap-12"><span class="tile-icon sm"><%- u.icon(TI[t.type] || 'circle') %></span><div class="truncate"><div class="tx-label"><%= TX_TYPES[t.type] || t.type %></div><div class="xs t3 tx-note"><%= t.comment || '' %></div></div></div></td>
+      <td class="small t2 nowrap"><%= u.dateFmt(t.created_at) %></td>
+      <td class="num <%= t.amount > 0 ? 'pos' : '' %>" style="font-weight:600"><%= t.amount > 0 ? '+' : '−' %><%= u.money(Math.abs(t.amount)) %></td>
+    </tr>
+    <% } %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('partials/pager', { pg }) %>
+<% } %>
+<%- include('partials/footer') %>

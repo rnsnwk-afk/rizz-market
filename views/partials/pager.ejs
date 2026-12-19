@@ -1,0 +1,12 @@
+<% if (pg.pages > 1) {
+  const link = (p) => { const q = new URLSearchParams(query); q.set('page', p); return '?' + q.toString(); };
+  const list = [...new Set([1, pg.pages, pg.page - 1, pg.page, pg.page + 1])].filter(n => n >= 1 && n <= pg.pages).sort((a, b) => a - b);
+%>
+<nav class="pager" aria-label="Страницы">
+  <% if (pg.page > 1) { %><a href="<%= link(pg.page - 1) %>" aria-label="Назад"><%- u.icon('chevron-left') %></a><% } %>
+  <% let prev = 0; for (const n of list) { if (n - prev > 1) { %><span>…</span><% } prev = n; %>
+    <% if (n === pg.page) { %><span class="active" aria-current="page"><%= n %></span><% } else { %><a href="<%= link(n) %>"><%= n %></a><% } %>
+  <% } %>
+  <% if (pg.page < pg.pages) { %><a href="<%= link(pg.page + 1) %>" aria-label="Вперёд"><%- u.icon('chevron-right') %></a><% } %>
+</nav>
+<% } %>
